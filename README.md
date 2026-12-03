@@ -1,4 +1,8 @@
-# Image to a playable character with Taka's tuned motions
+<p align="center"><img src="docs/logo/image2playable.svg" alt="Image2Playable" width="620"></p>
+
+# Image2Playable
+
+**Image to a playable character with Taka's tuned motions**
 
 [日本語](README.ja.md)
 

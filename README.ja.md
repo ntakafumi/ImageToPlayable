@@ -1,4 +1,8 @@
-# 画像から3Dキャラクターを作り、Takaの動作で操作する
+<p align="center"><img src="docs/logo/image2playable.svg" alt="Image2Playable" width="620"></p>
+
+# Image2Playable
+
+**画像から3Dキャラクターを作り、Takaの動作で操作する**
 
 [English](README.md)
 
