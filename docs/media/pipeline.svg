@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 170" width="980" height="170" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" role="img" aria-label="One picture, then a 3D model, then a skeleton, then five motions, then a character you play">
+<title>One picture → 3D model → skeleton → five motions → play</title>
+<g fill="none" stroke="#1f4d52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="10" y="30" width="160" height="110" rx="18" fill="#fffaf0"/><rect x="215" y="30" width="160" height="110" rx="18" fill="#fffaf0"/><rect x="420" y="30" width="160" height="110" rx="18" fill="#fffaf0"/><rect x="625" y="30" width="160" height="110" rx="18" fill="#ffd76a"/><rect x="830" y="30" width="140" height="110" rx="18" fill="#ff9d73"/>
+<path d="M176,85 H207 M199,77 l8,8 l-8,8 M381,85 H412 M404,77 l8,8 l-8,8 M586,85 H617 M609,77 l8,8 l-8,8 M791,85 H822 M814,77 l8,8 l-8,8"/>
+</g>
+<g fill="#1f4d52" text-anchor="middle">
+<text x="90" y="78" font-size="21" font-weight="700">1 picture</text><text x="90" y="106" font-size="14">a drawing, front view</text>
+<text x="295" y="78" font-size="21" font-weight="700">3D model</text><text x="295" y="106" font-size="14">shape and colour</text>
+<text x="500" y="78" font-size="21" font-weight="700">Skeleton</text><text x="500" y="106" font-size="14">bones and skin weights</text>
+<text x="705" y="70" font-size="21" font-weight="700">5 motions</text><text x="705" y="96" font-size="14">idle · walk · jog</text><text x="705" y="116" font-size="14">run · jump</text>
+<text x="900" y="78" font-size="23" font-weight="800">Play</text><text x="900" y="106" font-size="14">W A S D · Space</text>
+</g>
+</svg>

@@ -1,16 +1,56 @@
 <p align="center"><img src="docs/logo/image2playable.svg" alt="Image2Playable" width="620"></p>
 
-# Image2Playable
+<h1 align="center">Image2Playable</h1>
 
-**Image to a playable character with Taka's tuned motions**
+<p align="center">
+  <b>One picture in. A character you can play comes out.</b><br>
+  Give it a single drawing of a character. It builds the 3D model, puts a skeleton in it,<br>
+  teaches it to walk, run and jump, and hands it to you to control in the browser.<br>
+  On Google Colab. No modelling and no rigging by hand.
+</p>
 
-[日本語](README.ja.md)
+<p align="center"><b>English</b> | <a href="README.ja.md">日本語</a></p>
 
-Generate a textured biped mesh from one image, infer its skeleton and skin weights, retarget Taka's tuned game motions, and control it in a browser. Built with TRELLIS, SkinTokens / TokenRig, and Three.js.
+<p align="center">
+  <a href="https://colab.research.google.com/github/ntakafumi/ImageToPlayable/blob/main/01_Image_to_Taka_Motion_L4.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
+  <a href="LICENSING.md"><img alt="Tutorial code: MIT" src="https://img.shields.io/badge/tutorial%20code-MIT-2ea44f"></a>
+  <img alt="Output: GLB" src="https://img.shields.io/badge/output-GLB-blue">
+  <img alt="Viewer: three.js" src="https://img.shields.io/badge/viewer-three.js-black">
+</p>
 
-<p align="center"><a href="docs/media/takanyan-run.mp4"><img src="docs/media/takanyan-run.webp" alt="Takanyan, a character made from one picture, running through a town" width="640"></a></p>
+<p align="center"><a href="docs/media/takanyan-run.mp4"><img src="docs/media/takanyan-run.webp" alt="Takanyan, a cat-eared character made from one picture, runs up a street towards the camera, is followed from behind as she runs and jumps, and then the camera pulls back until Tokyo Tower stands over the whole town" width="100%"></a></p>
 
-<p align="center"><em>Takanyan — made from one 2D picture with Image2Playable — running through a town built by <a href="https://github.com/ntakafumi/hakoniwa-city">HakoniwaCity</a>; the last shot pulls back from her, without a cut, to Tokyo Tower over the whole town. Click for the video.</em></p>
+<p align="center"><sub>This is <b>Takanyan</b>. She began as one 2D drawing; Image2Playable made everything else. Here she runs through a town built by <a href="https://github.com/ntakafumi/hakoniwa-city">HakoniwaCity</a>, and the last shot pulls back from her, without a cut, to Tokyo Tower over the whole town. <a href="docs/media/takanyan-run.mp4">Video, 15 s (MP4)</a></sub></p>
+
+## From a drawing to a character you play
+
+<p align="center"><img src="docs/media/pipeline.svg" alt="One picture, then a 3D model, then a skeleton, then five motions, then a character you play" width="100%"></p>
+
+- **A 3D model from one image.** Shape and colour are generated from a single front-view picture (TRELLIS, or Pixal3D in notebook 03).
+- **A skeleton without a rigger.** Bones and skin weights are inferred for the generated body (SkinTokens / TokenRig).
+- **Motions that were tuned in a real game.** Idle, walk, jog, run and jump are moved onto the new skeleton, not faked with a sine wave. See [Who is Taka?](#who-is-taka)
+- **Play at once.** A viewer in the browser: W A S D to move, Shift to run, Space to jump.
+- **A file you keep.** The result is an animated GLB you can use elsewhere.
+
+## Start in three steps
+
+1. **Put the source on Google Drive.** Download this repository (**Code → Download ZIP**), unpack it, and place the folder on your Drive as shown in [Set up](#set-up-put-the-source-on-google-drive).
+2. **Open notebook 01 in Colab** and choose an **L4 GPU**. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/ImageToPlayable/blob/main/01_Image_to_Taka_Motion_L4.ipynb)
+3. **Give it your picture and run the cells in order.** At the end your character is standing in the viewer. Move it, then save the result ZIP.
+
+A full body, facing front, arms held away from the body (an A or T pose) works best. Use only pictures you have the right to use. The details are in [What picture works](#what-picture-works-and-what-can-go-wrong).
+
+## Then give your character a town
+
+<table>
+  <tr>
+    <td width="52%"><a href="https://github.com/ntakafumi/hakoniwa-city"><img src="https://raw.githubusercontent.com/ntakafumi/hakoniwa-city/main/docs/media/hero.webp" alt="At dusk a character runs along a beach; the camera draws back until the whole coast and town are in view"></a></td>
+    <td>
+      <b><a href="https://github.com/ntakafumi/hakoniwa-city">HakoniwaCity</a></b> is the companion project: type a place name and get a 3D town you can run through, built from OpenStreetMap, in one HTML file.<br><br>
+      Press <b>Character GLB</b> there and choose the file you made here. The streets, the crossings and the beach are now your character's.
+    </td>
+  </tr>
+</table>
 
 ## Who is Taka?
 
@@ -18,11 +58,13 @@ Taka is the main character of **TakaBounce Campus 3D**, a 3D action game that th
 
 "Taka's tuned motions" are the idle, walk, jog, run and jump that were adjusted by hand, over many rounds of play, until they felt right in that game. Image2Playable takes those five motions and puts them on *your* character: you bring one picture, and the character made from it moves the way the game's hero does. Only the motion record is included here; Taka's own 3D model and textures are not, and you do not need the game.
 
-## Motions
+## The five motions
 
-Includes idle, walk, jog, run and jump. `motions/taka-motion.json` records frame-by-frame bone directions, body orientations, speed information and the game jump trajectory. It contains no Taka mesh or textures. Motions are retargeted rather than replaced by sine-wave animation. Global amplitude stays at 1.0; neutral foot orientation, joint-local weights/deformation and floor clearance are corrected. Different body proportions still lead to different hand and foot positions.
+Idle, walk, jog, run and jump. `motions/taka-motion.json` records frame-by-frame bone directions, body orientations, speed information and the game jump trajectory. It contains no Taka mesh or textures. Motions are retargeted rather than replaced by sine-wave animation. Global amplitude stays at 1.0; neutral foot orientation, joint-local weights/deformation and floor clearance are corrected. Different body proportions still lead to different hand and foot positions.
 
-## Notebooks
+## Which notebook do I open?
+
+Start with **01** if you have a picture. The others are for when you already have part of the way done.
 
 | Notebook | Purpose | Runtime | Open |
 | --- | --- | --- | --- |
@@ -39,7 +81,7 @@ The GLB must have one mesh primitive, its existing UVs, a PNG base-colour image 
 The notebook applies Paint3D UV Tile to the existing colours at 1024 × 1024 and returns an updated GLB, PNGs and the run configuration.
 See the [model and dependency terms](LICENSING.md#notebook-05).
 
-## Place the source tree on Google Drive
+## Set up: put the source on Google Drive
 
 Copy the GitHub source tree to:
 
@@ -59,7 +101,7 @@ If using the downloadable source ZIP, extract it before placing the folder on Dr
 Notebooks 01–04 do not ask you to upload the source ZIP or generate source files from
 embedded code. They execute the ordinary source files on mounted Drive.
 
-## Run
+## Run it, step by step
 
 1. Open a notebook from Drive in Google Colab.
 2. Select an L4 GPU for notebook 01; notebook 02 does not need a GPU.
@@ -81,17 +123,17 @@ the local viewer run in Colab's temporary storage. The source tree is not rewrit
 Weights are obtained from official sources. No paid generation API is used, but Colab
 compute may incur charges.
 
-## Controls
+## Controls in the viewer
 
 WASD moves; Shift runs; Space jumps. Drag and wheel control the camera. Buttons preview each motion in place and select front/side/back views. Pause and the slider inspect an exact pose. The recording button saves a walk/run/jump WebM or MP4 (browser dependent).
 
 The jump trajectory is already baked into the GLB and is not added again by the viewer. Validation warnings remain in the diagnostic JSON. Failed transfers are not replaced with another character or simple fallback animations.
 
-## Inputs and limitations
+## What picture works, and what can go wrong
 
 Use an authorized full-body, front-facing A/T-pose image with separated arms. Unseen surfaces and depth are inferred. Rigging failures, collapsed joints, foot sliding and intersections can remain, particularly with unusual proportions and clothing. Direction checks do not guarantee visual quality or collision-free geometry.
 
-## Sources
+## What is in the box
 
 - `reference/`: L4 setup, TRELLIS generation, TokenRig and viewer
 - `tools/colab_runtime.py`: notebook input, process, viewer and result-saving helpers
@@ -100,7 +142,7 @@ Use an authorized full-body, front-facing A/T-pose image with separated arms. Un
 - `build_notebook.py`: generate notebooks
 - `check_release.py`: source and release checks
 
-## Licensing and generation-use restrictions
+## Licences: read this before any commercial use
 
 Original independent tutorial code and documentation: MIT. The Blender API script `tools/animate10.py`: GPL-3.0-or-later. Full texts are in `LICENSES/`. Combinations with Blender must comply with the applicable GPL terms. Ordinary GLB or video output does not automatically become GPL-licensed.
 
@@ -119,11 +161,11 @@ Takanyan and Taka images, meshes, textures and the game environment are not bund
 
 See [LICENSING.md](LICENSING.md), [third-party notices](THIRD_PARTY_NOTICES.md) and [motion terms](MOTIONS_LICENSE.md). Clear rights to the input artwork and any third-party content separately. See [validation](VALIDATION.md) for what has run on Colab.
 
-## Related article
+## Background reading
 
 Taka is the author's game character with an existing rig, skinning and developed basic animations. See the [Kimodo article](https://zenn.dev/nakanishitf/articles/86ee54b68edee8) for motion-retargeting context.
 
-## Verified environment
+## What has been tested
 
 The mesh-generation, rigging, five-motion retargeting and animated-GLB export stages were run on a Colab L4. The existing-rig resume path was also run. Browser loading, view changes and paused pose inspection were checked. The motion reference is byte-identical to the previous 10N experiment. Joint-deformation warnings remain in the tested examples; see [VALIDATION.md](VALIDATION.md).
 

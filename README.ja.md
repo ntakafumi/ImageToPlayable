@@ -1,17 +1,56 @@
 <p align="center"><img src="docs/logo/image2playable.svg" alt="Image2Playable" width="620"></p>
 
-# Image2Playable
+<h1 align="center">Image2Playable</h1>
 
-**画像から3Dキャラクターを作り、Takaの動作で操作する**
+<p align="center">
+  <b>絵を 1 枚。出てくるのは、自分で動かせるキャラクター。</b><br>
+  キャラクターの絵を 1 枚渡すと、3D モデルを作り、骨を入れ、<br>
+  歩く・走る・跳ぶを覚えさせて、ブラウザで操作できる形にして返します。<br>
+  Google Colab で動きます。手でモデルを作ることも、骨を入れることもありません。
+</p>
 
-[English](README.md)
+<p align="center"><a href="README.md">English</a> | <b>日本語</b></p>
 
-1枚の二足歩行キャラクター画像から3Dメッシュとリグを作り、既存のTakaの調整済み動作を移して、ブラウザーで操作するGoogle Colab教材です。
-TRELLIS、SkinTokens / TokenRig、Three.jsを利用します。
+<p align="center">
+  <a href="https://colab.research.google.com/github/ntakafumi/ImageToPlayable/blob/main/01_Image_to_Taka_Motion_L4.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
+  <a href="LICENSING.md"><img alt="教材コード: MIT" src="https://img.shields.io/badge/tutorial%20code-MIT-2ea44f"></a>
+  <img alt="出力: GLB" src="https://img.shields.io/badge/output-GLB-blue">
+  <img alt="表示: three.js" src="https://img.shields.io/badge/viewer-three.js-black">
+</p>
 
-<p align="center"><a href="docs/media/takanyan-run.mp4"><img src="docs/media/takanyan-run.webp" alt="1枚の絵から作ったキャラクター「たかにゃん」が町を走る" width="640"></a></p>
+<p align="center"><a href="docs/media/takanyan-run.mp4"><img src="docs/media/takanyan-run.webp" alt="絵 1 枚から作った猫耳のキャラクター「たかにゃん」が、通りをこちらへ走ってきて、後ろから追われながら走って跳び、最後はカメラが引いて、街の上に東京タワーの全体が見える" width="100%"></a></p>
 
-<p align="center"><em>たかにゃん。1枚の2Dの絵から Image2Playable で作ったキャラクターが、<a href="https://github.com/ntakafumi/hakoniwa-city">HakoniwaCity</a> で作った町を走る。最後はそのまま引いて、東京タワーの立つ街全体へ。クリックすると動画。</em></p>
+<p align="center"><sub><b>たかにゃん</b>です。もとは 1 枚の 2D の絵で、あとはすべて Image2Playable が作りました。走っているのは <a href="https://github.com/ntakafumi/hakoniwa-city">HakoniwaCity</a> で作った町で、最後は切れ目なしにカメラが引いて、東京タワーの立つ街全体が見えます。<a href="docs/media/takanyan-run.mp4">動画、15 秒 (MP4)</a></sub></p>
+
+## 絵から、動かせるキャラクターまで
+
+<p align="center"><img src="docs/media/pipeline.svg" alt="絵 1 枚 → 3D モデル → 骨格 → 5 つの動き → 自分で動かす" width="100%"></p>
+
+- **絵 1 枚から 3D モデル。** 正面の絵 1 枚から、形と色を作ります(TRELLIS。ノートブック 03 では Pixal3D)。
+- **骨入れの作業なし。** できた体に合わせて、骨とスキンウェイトを推定します(SkinTokens / TokenRig)。
+- **実際のゲームで調整した動き。** 待機・歩き・軽い走り・走り・ジャンプを、新しい骨格に移します。サイン波でごまかした動きではありません。[Takaとは](#takaとは) を見てください。
+- **すぐ動かせる。** ブラウザの画面で、W A S D で移動、Shift で走る、Space でジャンプ。
+- **手元に残るファイル。** 結果は動き付きの GLB で、ほかの場所でも使えます。
+
+## 3 つの手順ではじめる
+
+1. **コードを Google Drive に置く。** このリポジトリをダウンロード(**Code → Download ZIP**)して展開し、[準備](#準備-コードを-google-drive-に置く) のとおりに Drive へ置きます。
+2. **ノートブック 01 を Colab で開き**、GPU は **L4** を選びます。[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/ImageToPlayable/blob/main/01_Image_to_Taka_Motion_L4.ipynb)
+3. **絵を渡して、セルを順に実行する。** 最後に、自分のキャラクターが画面に立っています。動かしてみて、結果の ZIP を保存します。
+
+全身・正面・両腕が体から離れた姿勢(A ポーズか T ポーズ)の絵が、いちばんうまくいきます。使う権利のある絵だけを入れてください。詳しくは [うまくいく絵と、起こりうる失敗](#うまくいく絵と起こりうる失敗) にあります。
+
+## 次は、キャラクターに町を
+
+<table>
+  <tr>
+    <td width="52%"><a href="https://github.com/ntakafumi/hakoniwa-city"><img src="https://raw.githubusercontent.com/ntakafumi/hakoniwa-city/main/docs/media/hero.webp" alt="夕方の浜を走るキャラクターからカメラが引いて、海岸と町の全体が見える"></a></td>
+    <td>
+      <b><a href="https://github.com/ntakafumi/hakoniwa-city">HakoniwaCity</a></b> は姉妹プロジェクトです。地名を入れると、OpenStreetMap から、走り回れる 3D の町ができます。HTML 1 枚で動きます。<br><br>
+      そこで「<b>キャラクター GLB</b>」を押して、ここで作ったファイルを選んでください。通りも、踏切も、浜も、あなたのキャラクターのものになります。
+    </td>
+  </tr>
+</table>
 
 ## Takaとは
 
@@ -19,7 +58,7 @@ Takaは、このリポジトリの作者(中西崇文)が開発している3Dア
 
 「Takaの動作」とは、そのゲームの中で何度も遊びながら手で調整してきた、待機・歩行・軽い走り・走行・ジャンプの5つの動きのことです。Image2Playableは、この5つの動きを**あなたのキャラクター**に移します。絵を1枚用意すれば、その絵から作ったキャラクターが、ゲームの主人公と同じ動きで歩き、走り、跳びます。ここに含まれるのは動きの記録だけで、Taka本体の3Dモデルやテクスチャは含みません。ゲーム本体も必要ありません。
 
-## 収録する動作
+## 5 つの動き
 
 待機、歩行、軽い走り、走行、ジャンプの5動作を収録しています。
 Takaのゲームで実行した各フレームの骨の方向と胴体の姿勢、速度情報、ジャンプ軌道を `motions/taka-motion.json` に保存しています。
@@ -28,7 +67,9 @@ Takaのメッシュやテクスチャは含みません。
 全体振幅は1.0を保ち、足首の初期向き、関節周辺のウェイトと局所変形、床との接地を補正します。
 体型が異なるため、足先の位置までTakaと完全に一致するわけではありません。
 
-## 最初に開くNotebook
+## どのノートブックを開くか
+
+絵から始めるなら **01** です。ほかは、途中までできている物がある場合に使います。
 
 | Notebook | 用途 | 環境 | 開く |
 | --- | --- | --- | --- |
@@ -46,7 +87,7 @@ ColabでL4 GPUを選び、入力欄が出たらGLBを1本アップロードし�
 既存の色を1024 × 1024で調整し、差し替えたGLB、PNG、実行設定をZIPにまとめます。
 [モデルと依存ライブラリの利用条件](LICENSING.md#notebook-05)
 
-## Google Driveへの配置
+## 準備: コードを Google Drive に置く
 
 GitHubのコード一式を、Google Driveの次のフォルダーへ配置します。
 ダウンロードZIPを使う場合は、事前に解凍してフォルダーを置いてください。
@@ -67,7 +108,7 @@ Colabで教材ZIPをアップロードしたり、Notebookからソースを生�
 
 Notebookだけを別の場所で開くこともできますが、参照するコード一式はDriveへ配置してください。
 
-## 実行手順
+## 実行の手順(くわしく)
 
 1. Drive内のNotebookをGoogle Colabで開きます。
 2. 01の場合はGPUのL4を選びます。02はGPU不要です。
@@ -88,7 +129,7 @@ PROJECT_DIR = '/content/drive/MyDrive/Colab Notebooks/GameCreation/MotionStudio/
 環境、モデル重み、途中結果、表示用ファイルはColabの一時領域へ置き、Drive上のソースは書き換えません。
 モデル重みは公式配布元から取得し、有料の生成APIは使いません。Colabの計算資源は別途料金がかかる場合があります。
 
-## 操作
+## 画面での操作
 
 | 入力 | 動作 |
 | --- | --- |
@@ -105,7 +146,7 @@ PROJECT_DIR = '/content/drive/MyDrive/Colab Notebooks/GameCreation/MotionStudio/
 変形検査の警告は診断JSONに残します。
 移植に失敗した場合に、保存済みの別キャラや簡易動作で代用する処理はありません。
 
-## 入力画像と限界
+## うまくいく絵と、起こりうる失敗
 
 全身、正面、両腕が胴体から離れたA/Tポーズを推奨します。
 利用と変換の権限がある画像を入力してください。
@@ -113,7 +154,7 @@ PROJECT_DIR = '/content/drive/MyDrive/Colab Notebooks/GameCreation/MotionStudio/
 推定骨格、短い手足、複雑な服装によっては、関節の潰れ、足滑り、めり込みが残る場合があります。
 方向一致の検査に通っても、見た目の品質や衝突がないことを保証するものではありません。
 
-## ソース構成
+## 入っているもの
 
 - `reference/`：L4環境、TRELLIS生成、TokenRig、操作画面
 - `tools/colab_runtime.py`：Notebookから呼び出す入力、実行、表示、保存処理
@@ -122,7 +163,7 @@ PROJECT_DIR = '/content/drive/MyDrive/Colab Notebooks/GameCreation/MotionStudio/
 - `build_notebook.py`：Notebookの生成
 - `check_release.py`：構文と配布物の検査
 
-## ライセンスと生成環境の利用範囲
+## ライセンス: 商用で使う前に必ず読んでください
 
 独立した教材コードと文書はMIT、Blender Python APIを使う `tools/animate10.py` はGPL-3.0-or-laterで提供します。
 ライセンス本文は `LICENSES/` に同梱しています。
@@ -151,12 +192,12 @@ MITの補助コードをBlenderと組み合わせる場合も、その組み合�
 入力画像やキャラに含まれる第三者の権利も別途確認してください。
 Colabでの検証範囲は[検証記録](VALIDATION.md)に記載します。
 
-## 関連記事
+## 背景の記事
 
 Takaは制作者の3Dゲームのキャラクターで、骨格とスキニング、基本動作を用意しています。
 生成された動作をTakaへ移す例は[「文章で人間を踊らせるKimodoをColabで試す」](https://zenn.dev/nakanishitf/articles/86ee54b68edee8)で紹介しています。
 
-## 確認した環境
+## 確かめたこと
 
 Colab L4上で、画像からのメッシュ生成、リギング、5動作の移植、動作付きGLB出力まで実行しました。
 保存済みリグからの再開経路と、ブラウザーでの5動作の読み込み、視点切り替え、一時停止による姿勢確認も確認しています。
