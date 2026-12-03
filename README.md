@@ -10,7 +10,7 @@ Generate a textured biped mesh from one image, infer its skeleton and skin weigh
 
 <p align="center"><a href="docs/media/takanyan-run.mp4"><img src="docs/media/takanyan-run.webp" alt="Takanyan, a character made from one picture, running through a town" width="640"></a></p>
 
-<p align="center"><em>Takanyan — made from one 2D picture with Image2Playable — running and jumping through a town built by <a href="https://github.com/ntakafumi/hakoniwa-city">HakoniwaCity</a>. Click for the video.</em></p>
+<p align="center"><em>Takanyan — made from one 2D picture with Image2Playable — running through a town built by <a href="https://github.com/ntakafumi/hakoniwa-city">HakoniwaCity</a>; the last shot pulls back from her, without a cut, to Tokyo Tower over the whole town. Click for the video.</em></p>
 
 ## Who is Taka?
 
@@ -26,11 +26,11 @@ Includes idle, walk, jog, run and jump. `motions/taka-motion.json` records frame
 
 | Notebook | Purpose | Runtime | Open |
 | --- | --- | --- | --- |
-| [`01_Image_to_Taka_Motion_L4.ipynb`](01_Image_to_Taka_Motion_L4.ipynb) | Image generation, rigging, retargeting and controls | Colab L4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/Image2Playable/blob/main/01_Image_to_Taka_Motion_L4.ipynb) |
-| [`02_Existing_Rig_to_Taka_Motion.ipynb`](02_Existing_Rig_to_Taka_Motion.ipynb) | Retarget an existing rigged GLB | Colab CPU is sufficient | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/Image2Playable/blob/main/02_Existing_Rig_to_Taka_Motion.ipynb) |
-| [`03_Pixal3D_Mesh_Refinement.ipynb`](03_Pixal3D_Mesh_Refinement.ipynb) | Generate from one PNG/JPEG with Pixal3D, then refine the texture | Colab L4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/Image2Playable/blob/main/03_Pixal3D_Mesh_Refinement.ipynb) |
-| [`04_GLB_to_Taka_Motion.ipynb`](04_GLB_to_Taka_Motion.ipynb) | Rig one static GLB and apply the same Taka motions as 02 | Colab L4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/Image2Playable/blob/main/04_GLB_to_Taka_Motion.ipynb) |
-| [`05_Paint3D_Texture_Refinement.ipynb`](05_Paint3D_Texture_Refinement.ipynb) | Refine the base colour of an existing GLB with Paint3D UV Tile | Colab L4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/Image2Playable/blob/main/05_Paint3D_Texture_Refinement.ipynb) |
+| [`01_Image_to_Taka_Motion_L4.ipynb`](01_Image_to_Taka_Motion_L4.ipynb) | Image generation, rigging, retargeting and controls | Colab L4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/ImageToPlayable/blob/main/01_Image_to_Taka_Motion_L4.ipynb) |
+| [`02_Existing_Rig_to_Taka_Motion.ipynb`](02_Existing_Rig_to_Taka_Motion.ipynb) | Retarget an existing rigged GLB | Colab CPU is sufficient | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/ImageToPlayable/blob/main/02_Existing_Rig_to_Taka_Motion.ipynb) |
+| [`03_Pixal3D_Mesh_Refinement.ipynb`](03_Pixal3D_Mesh_Refinement.ipynb) | Generate from one PNG/JPEG with Pixal3D, then refine the texture | Colab L4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/ImageToPlayable/blob/main/03_Pixal3D_Mesh_Refinement.ipynb) |
+| [`04_GLB_to_Taka_Motion.ipynb`](04_GLB_to_Taka_Motion.ipynb) | Rig one static GLB and apply the same Taka motions as 02 | Colab L4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/ImageToPlayable/blob/main/04_GLB_to_Taka_Motion.ipynb) |
+| [`05_Paint3D_Texture_Refinement.ipynb`](05_Paint3D_Texture_Refinement.ipynb) | Refine the base colour of an existing GLB with Paint3D UV Tile | Colab L4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/ImageToPlayable/blob/main/05_Paint3D_Texture_Refinement.ipynb) |
 
 Notebook 03 takes one PNG/JPEG, removes the background when needed, runs CUDA Pixal3D, and uses the saved source camera to refine the base colour. It saves `model.refined.glb`, the original generated GLB, and comparison images. Notebook 04 takes one static GLB and applies the same TokenRig settings as 01 and the same Taka motion reference as 02.
 
