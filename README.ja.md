@@ -9,6 +9,16 @@
 1枚の二足歩行キャラクター画像から3Dメッシュとリグを作り、既存のTakaの調整済み動作を移して、ブラウザーで操作するGoogle Colab教材です。
 TRELLIS、SkinTokens / TokenRig、Three.jsを利用します。
 
+<p align="center"><a href="docs/media/takanyan-run.mp4"><img src="docs/media/takanyan-run.webp" alt="1枚の絵から作ったキャラクター「たかにゃん」が町を走る" width="640"></a></p>
+
+<p align="center"><em>たかにゃん。1枚の2Dの絵から Image2Playable で作ったキャラクターが、<a href="https://github.com/ntakafumi/hakoniwa-city">HakoniwaCity</a> で作った町を走り、跳ぶ。クリックすると動画。</em></p>
+
+## Takaとは
+
+Takaは、このリポジトリの作者(中西崇文)が開発している3Dアクションゲーム **TakaBounce Campus 3D** の主人公です。このゲームはまだ公開していないので、遊ぶことも、Takaをどこかで調べることもできません。必要な説明はこのページにすべて書いています。
+
+「Takaの動作」とは、そのゲームの中で何度も遊びながら手で調整してきた、待機・歩行・軽い走り・走行・ジャンプの5つの動きのことです。Image2Playableは、この5つの動きを**あなたのキャラクター**に移します。絵を1枚用意すれば、その絵から作ったキャラクターが、ゲームの主人公と同じ動きで歩き、走り、跳びます。ここに含まれるのは動きの記録だけで、Taka本体の3Dモデルやテクスチャは含みません。ゲーム本体も必要ありません。
+
 ## 収録する動作
 
 待機、歩行、軽い走り、走行、ジャンプの5動作を収録しています。
@@ -20,15 +30,13 @@ Takaのメッシュやテクスチャは含みません。
 
 ## 最初に開くNotebook
 
-| Notebook | 用途 | 環境 |
-| --- | --- | --- |
-| `01_Image_to_Taka_Motion_L4.ipynb` | 画像から生成、リギング、Taka動作の移植、操作まで | Colab L4 GPU |
-| `02_Existing_Rig_to_Taka_Motion.ipynb` | 保存済みのリグ付きGLBへTaka動作を移す | Colab CPUで実行可能 |
-| `03_Pixal3D_Mesh_Refinement.ipynb` | 画像1枚からPixal3Dで生成し、色と白線を補正 | Colab L4 GPU |
-| `04_GLB_to_Taka_Motion.ipynb` | 指定したGLBをTokenRigでリグ付けし、02と同じTaka動作を移植 | Colab L4 GPU |
-| [`05_Paint3D_Texture_Refinement.ipynb`](05_Paint3D_Texture_Refinement.ipynb) | Paint3DのUV Tileで既存GLBのベースカラーを調整 | Colab L4 GPU |
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/ImageToPlayable/blob/main/03_Pixal3D_Mesh_Refinement.ipynb)
+| Notebook | 用途 | 環境 | 開く |
+| --- | --- | --- | --- |
+| [`01_Image_to_Taka_Motion_L4.ipynb`](01_Image_to_Taka_Motion_L4.ipynb) | 画像から生成、リギング、Taka動作の移植、操作まで | Colab L4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/Image2Playable/blob/main/01_Image_to_Taka_Motion_L4.ipynb) |
+| [`02_Existing_Rig_to_Taka_Motion.ipynb`](02_Existing_Rig_to_Taka_Motion.ipynb) | 保存済みのリグ付きGLBへTaka動作を移す | Colab CPUで実行可能 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/Image2Playable/blob/main/02_Existing_Rig_to_Taka_Motion.ipynb) |
+| [`03_Pixal3D_Mesh_Refinement.ipynb`](03_Pixal3D_Mesh_Refinement.ipynb) | 画像1枚からPixal3Dで生成し、色と白線を補正 | Colab L4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/Image2Playable/blob/main/03_Pixal3D_Mesh_Refinement.ipynb) |
+| [`04_GLB_to_Taka_Motion.ipynb`](04_GLB_to_Taka_Motion.ipynb) | 指定したGLBをTokenRigでリグ付けし、02と同じTaka動作を移植 | Colab L4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/Image2Playable/blob/main/04_GLB_to_Taka_Motion.ipynb) |
+| [`05_Paint3D_Texture_Refinement.ipynb`](05_Paint3D_Texture_Refinement.ipynb) | Paint3DのUV Tileで既存GLBのベースカラーを調整 | Colab L4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ntakafumi/Image2Playable/blob/main/05_Paint3D_Texture_Refinement.ipynb) |
 
 03はPNGまたはJPEGを1枚受け取り、必要に応じた背景除去、Pixal3Dでの生成、元画像の色投影、白線補正を順に実行します。最終出力は `model.refined.glb` です。04は静的なGLBを1本受け取り、01と同じ設定のTokenRigで骨を入れ、02と同じTakaの動作を移します。
 
@@ -131,7 +139,6 @@ MITの補助コードをBlenderと組み合わせる場合も、その組み合�
 詳しくは [LICENSING.md](LICENSING.md) と [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を参照してください。
 収録動作データは [MOTIONS_LICENSE.md](MOTIONS_LICENSE.md) に従います。
 たかにゃんとTakaの画像、モデル、テクスチャ、ゲーム背景は同梱していません。
-
 
 ### 03と04の権利関係
 
