@@ -1,0 +1,114 @@
+--- a/src/play.js
++++ b/src/play.js
+@@ -65,13 +65,26 @@
+   let mixer = null, actions = {}, active = null, mode = null, model = null, modelTurn = 0, loadVersion = 0;
+   let velocity = 0, grounded = true, jumpRequested = false, recording = null, avatarCredit = '';
+   const keys = new Set();
++  let avatarActions = new Map(), activeAvatarAction = null;
++
++  function triggerAvatarAction(event) {
++    const name = avatarActions.get(event.code);
++    if (!name) return false;
++    event.preventDefault();
++    if (!event.repeat && world && grounded && !activeAvatarAction && !jumpRequested) {
++      activeAvatarAction = name;
++      if (mode === name) mode = null;
++      animate(name);
++    }
++    return true;
++  }
+ 
+   function animate(next) {
+     if (mode === next) return;
+     const previous = active;
+     mode = next;
+     active = actions[next] || (next === 'run' ? actions.walk : null) || actions.idle || null;
+-    if (previous === active) return;
++    if (previous === active && !next.startsWith('avatarAction:')) return;
+     previous?.fadeOut(0.12);
+     active?.reset().setEffectiveWeight(1).fadeIn(0.12).play();
+   }
+@@ -98,6 +111,7 @@
+   }
+   let wantDistance = 8, lastDistance = -1;
+   function resetPosition() {
++    activeAvatarAction = null;
+     spawn = surface().spawn(policy);
+     player.visible = Boolean(spawn);
+     if (!spawn) return onStatus('status.noSpawn');
+@@ -171,13 +185,14 @@
+   canvas.addEventListener('pointerdown', () => canvas.focus());
+   canvas.addEventListener('keydown', event => {
+     if (event.ctrlKey || event.metaKey || event.altKey) return;
++    if (triggerAvatarAction(event)) return;
+     if (!(event.code in MOVE_KEYS) && !['ShiftLeft', 'ShiftRight', 'Space'].includes(event.code)) return;
+     event.preventDefault();
+     if (event.code === 'Space' && !event.repeat) jumpRequested = true;
+     keys.add(event.code);
+   });
+   window.addEventListener('keyup', event => keys.delete(event.code));
+-  const clearKeys = () => { keys.clear(); jumpRequested = false; };
++  const clearKeys = () => { keys.clear(); jumpRequested = false; activeAvatarAction = null; };
+   canvas.addEventListener('blur', clearKeys); window.addEventListener('blur', clearKeys);
+   // After a setting is changed (time of day, weather, a slider, opening a file) the keyboard goes back to the view. Otherwise it stays on the control
+   // just used, and the arrow keys change that control instead of moving the character — which looks as if the character had stopped working.
+@@ -185,6 +200,7 @@
+   // Movement keys pressed while nothing in particular has the keyboard (the page itself, or a button just clicked) also go to the character
+   window.addEventListener('keydown', event => { const t = event.target; if (t === canvas || event.ctrlKey || event.metaKey || event.altKey) return;
+     if (t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement || t?.isContentEditable) return;
++    if (triggerAvatarAction(event)) return;
+     if (!(event.code in MOVE_KEYS) && !['ShiftLeft', 'ShiftRight', 'Space'].includes(event.code)) return;
+     if (event.code === 'Space' && t instanceof HTMLButtonElement) return;                                   // (Space on a button presses the button)
+     event.preventDefault(); if (event.code === 'Space' && !event.repeat) jumpRequested = true; keys.add(event.code); });
+@@ -222,9 +238,29 @@
+       actions[state] = action;
+     }
+     const extras = data.parser.json.asset?.extras;                       // if the motion needs a licence notice, put it in recordings
++    avatarActions = new Map();
++    activeAvatarAction = null;
++    const declaredActions = extras?.hakoniwa_actions;
++    if (declaredActions && typeof declaredActions === 'object' && !Array.isArray(declaredActions)) {
++      for (const [key, clipName] of Object.entries(declaredActions)) {
++        if (!/^Key[A-Z]$/.test(key) || key in MOVE_KEYS || key === 'KeyP' || key === 'KeyH') continue;
++        if (typeof clipName !== 'string' || clipName !== 'Action' + key.slice(3) + '_preview') continue;
++        const clip = data.animations.find(candidate => candidate.name === clipName);
++        if (!clip || !Number.isFinite(clip.duration) || clip.duration <= 0) continue;
++        const state = 'avatarAction:' + clip.name;
++        const action = mixer.clipAction(clip);
++        action.setLoop(THREE.LoopOnce, 1);
++        action.clampWhenFinished = true;
++        actions[state] = action;
++        avatarActions.set(key, state);
++      }
++    }
++    mixer.addEventListener('finished', ({action}) => {
++      if (activeAvatarAction && actions[activeAvatarAction] === action) activeAvatarAction = null;
++    });
+     avatarCredit = extras?.motion_license ? [extras.motion_credit || extras.credit || 'Character motion', extras.motion_license].join(' · ') : '';
+     mode = active = null; animate('idle');
+-    return Object.keys(actions);
++    return Object.keys(actions).filter(name => !name.startsWith('avatarAction:'));
+   }
+   const turnAvatar = () => { modelTurn += Math.PI; avatar.rotation.y = modelTurn; };
+ 
+@@ -318,9 +354,9 @@
+     if (world) {
+       let mx = 0, mz = 0;
+       for (const code of keys) if (MOVE_KEYS[code]) { mx += MOVE_KEYS[code][0]; mz += MOVE_KEYS[code][1]; }
+-      const run = keys.has('ShiftLeft') || keys.has('ShiftRight'), moving = Boolean(mx || mz);
++      const run = keys.has('ShiftLeft') || keys.has('ShiftRight'), moving = !activeAvatarAction && Boolean(mx || mz);
+       if (spawn) {
+-        if (jumpRequested && grounded) { velocity = 6.2; grounded = false; }
++        if (jumpRequested && grounded && !activeAvatarAction) { velocity = 6.2; grounded = false; }
+         jumpRequested = false;
+         if (moving) {
+           camera.getWorldDirection(forward); forward.y = 0; forward.normalize();
+@@ -341,7 +377,7 @@
+         if (grounded && !wasGrounded) puffs.userData.emit(underfoot(), player.position.x, player.position.y, player.position.z, 14, [0, 0], 1.5);
+         if (grounded && moving && run && (puffTimer -= dt) <= 0) { puffTimer = 0.07; puffs.userData.emit(underfoot(), player.position.x, player.position.y, player.position.z, 2, [direction.x * 10, direction.z * 10]); }
+         wasGrounded = grounded;
+-        animate(!grounded ? 'jump' : moving ? (run ? 'run' : 'walk') : 'idle');
++        animate(activeAvatarAction || (!grounded ? 'jump' : moving ? (run ? 'run' : 'walk') : 'idle'));
+         if (!model) { body.position.y = 0.72 + (moving && grounded ? Math.abs(Math.sin(now / (run ? 70 : 110))) * 0.07 : 0); }
+       }
+       mixer?.update(dt);

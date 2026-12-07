@@ -65,3 +65,9 @@ build and image-to-GLB run in hosted Colab remain to be exercised.
 ## Notebook 05 Paint3D
 
 One animated yellow robot GLB completed the UV Tile experiment on a Colab NVIDIA L4 at 1024 × 1024 with maximum attention slicing applied to the UNet and both ControlNets. The downloaded ZIP's generated PNG matched the output GLB's embedded base colour byte for byte. Local checks confirmed that the mesh, skin, animation and metallic-roughness texture matched the input. This is a single-asset run. The public notebook was checked locally for syntax after editing its documentation.
+
+## Notebook 06 on Colab T4
+
+Basic-motion exports from free Colab T4 contained skins and all five clips: `Idle_preview`, `Walk_preview`, `Jog_preview`, `Run_preview` and `Jump_preview`. The demonstration renders three characters.
+
+A separate end-to-end run on a Tesla T4 used Compute Units. Kimodo-SOMA-RP-v1.2 generated 300 frames at 30 fps (seed 2201), and ImageToPlayable wrote `ActionF_preview` and the `KeyF` mapping into the Takanyan GLB. Chrome playback started on a real F key event and returned to idle. The embedded dance clip lasted about 9.97 seconds. Export validation completed with warnings. This run established T4 compatibility for the tested prompt and character.

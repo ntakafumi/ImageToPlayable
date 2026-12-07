@@ -13,6 +13,11 @@ This repository contains components with separate licenses:
   MIT-licensed helper modules retain their MIT notices; MIT is GPL-compatible.
 * motions/taka-motion.json: separate terms in MOTIONS_LICENSE.md.
 
+Notebook 06 adapts TripoSR and SkinTokens.
+Their upstream MIT notices are in LICENSES/TripoSR-MIT.txt and LICENSES/SkinTokens-MIT.txt.
+The optional Kimodo pipeline downloads third-party code, weights and adapters
+subject to the terms identified in LICENSING.md and THIRD_PARTY_NOTICES.md.
+
 Third-party code, dependencies, weights, user images, character designs and
 outputs are not relicensed by this file. In particular, parts of the image
 mesh-generation environment are restricted to non-commercial research and

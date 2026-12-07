@@ -32,6 +32,17 @@
 - **すぐ動かせる。** ブラウザの画面で、W A S D で移動、Shift で走る、Space でジャンプ。
 - **手元に残るファイル。** 結果は動き付きの GLB で、ほかの場所でも使えます。
 
+## ColabのT4試験版
+
+[ノートブック06をColabで開き](https://colab.research.google.com/github/ntakafumi/ImageToPlayable/blob/main/06_ImageToPlayable_Colab_T4.ipynb)、**T4 GPU** を選びます。
+画像をアップロードすると、TripoSRがテクスチャ付きメッシュを作り、TokenRigが骨を入れ、Takaの基本動作5種を転写します。
+矢印キーまたはWASDで移動し、Shiftを押しながら走り、Spaceで跳びます。動作付きGLBを保存できます。
+
+基本動作のGLBは無料ColabのT4で確認しました。無料枠でのT4の割り当ては空き状況などに依存します。
+追加機能では、Kimodoが文章から最大10秒の動きを生成し、**F** などのキーに割り当てられます。
+たかにゃんの10秒ダンスはCompute Unitsを使ったColabのT4で生成・書き出しを行い、ChromeでFキー再生を確認しました。
+[検証記録](VALIDATION.md)と[ライセンスの範囲](LICENSING.md)も参照してください。
+
 ## 3 つの手順ではじめる
 
 1. **コードを Google Drive に置く。** このリポジトリをダウンロード(**Code → Download ZIP**)して展開し、[準備](#準備-コードを-google-drive-に置く) のとおりに Drive へ置きます。

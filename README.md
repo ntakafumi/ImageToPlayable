@@ -32,6 +32,17 @@
 - **Play at once.** A viewer in the browser: W A S D to move, Shift to run, Space to jump.
 - **A file you keep.** The result is an animated GLB you can use elsewhere.
 
+## Colab T4 pilot
+
+[Open notebook 06 in Colab](https://colab.research.google.com/github/ntakafumi/ImageToPlayable/blob/main/06_ImageToPlayable_Colab_T4.ipynb) and select **T4 GPU**.
+Upload a picture to reconstruct a textured mesh with TripoSR, rig it with TokenRig and transfer the five Taka motion clips.
+Use WASD or the arrow keys to move, hold Shift to run, and press Space to jump. Export the animated GLB from the notebook.
+
+Basic-motion GLBs were produced on free Colab T4. Free T4 availability depends on Colab capacity.
+The optional Kimodo section takes a text prompt, generates up to ten seconds of motion, and maps the result to a key such as **F**.
+Takanyan's ten-second dance was generated and exported on Colab T4 using Compute Units. The F-key playback was checked in Chrome.
+See [Validation](VALIDATION.md) for the tested scope and [Licensing](LICENSING.md) for upstream model terms.
+
 ## Start in three steps
 
 1. **Put the source on Google Drive.** Download this repository (**Code → Download ZIP**), unpack it, and place the folder on your Drive as shown in [Set up](#set-up-put-the-source-on-google-drive).

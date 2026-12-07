@@ -59,3 +59,12 @@ NumPy, SciPy, Pillow, OpenCV Python and ONNX Runtime are installed separately.
 | Python GPU runtime | [NVIDIA Kaolin 0.13.0](https://github.com/NVIDIAGameWorks/kaolin/blob/v0.13.0/LICENSE), [PyTorch 1.12.1](https://github.com/pytorch/pytorch/blob/v1.12.1/LICENSE), [NVIDIA CUDA terms](https://docs.nvidia.com/cuda/archive/11.6.2/eula/index.html), and [Diffusers 0.25.0](https://github.com/huggingface/diffusers/blob/v0.25.0/LICENSE). |
 
 Paint3D was developed by Xianfang Zeng and colleagues. See [Paint3D at CVPR 2024](https://openaccess.thecvf.com/content/CVPR2024/html/Zeng_Paint3D_Paint_Anything_3D_with_Lighting-Less_Texture_Diffusion_Models_CVPR_2024_paper.html). The notebook fetches the code, packages and weights at runtime and the repository includes a copy of Paint3D's license for reference.
+
+## Notebook 06 dependencies
+
+- [TripoSR source](https://github.com/VAST-AI-Research/TripoSR) and [official weights](https://huggingface.co/stabilityai/TripoSR) identify MIT terms. The upstream notice is in `LICENSES/TripoSR-MIT.txt`.
+- [SkinTokens / TokenRig source](https://github.com/VAST-AI-Research/SkinTokens) and [published weights](https://huggingface.co/VAST-AI/SkinTokens) identify MIT terms. The upstream notice is in `LICENSES/SkinTokens-MIT.txt`.
+- The optional text-to-motion feature downloads [Kimodo source](https://github.com/nv-tlabs/kimodo/tree/e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954), the [Kimodo-SOMA-RP-v1.2 checkpoint](https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2) under the NVIDIA Open Model License, and [Meta Llama 3 8B Instruct](https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct) under the Meta Llama 3 Community License and applicable use policy.
+- The text encoder also uses the upstream LLM2Vec [MNTP](https://huggingface.co/McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp) and [supervised](https://huggingface.co/McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp-supervised) adapters. Consult both distributions' terms.
+
+These dependencies are obtained at run time. This repository's tutorial-code license does not relicense upstream dependencies, character designs, input art or generated motion. Taka's reference motion retains its separate terms in `MOTIONS_LICENSE.md`.
