@@ -2,14 +2,30 @@
 
 <h1 align="center">Image2Playable</h1>
 
-<p align="center">
-  <b>One picture in. A character you can play comes out.</b><br>
-  Give it a single drawing of a character. It builds the 3D model, puts a skeleton in it,<br>
-  teaches it to walk, run and jump, and hands it to you to control in the browser.<br>
-  On Google Colab. No modelling and no rigging by hand.
-</p>
+**[Launch the browser edition on itch.io](https://takafumina.itch.io/image2playable)** | [日本語](README.ja.md) | [Web source](web/)
 
-<p align="center"><b>English</b> | <a href="README.ja.md">日本語</a></p>
+## Try the robot first
+
+Turn a drawing into a playable character on a desktop browser. No installation or Colab setup is required.
+
+[![The robot walks, runs and jumps in the browser](docs/media/web-demo.gif)](docs/media/web-demo.mp4)
+
+[Watch the 8-second recording (MP4)](docs/media/web-demo.mp4)
+
+1. [Open the practice sheet](https://raw.githubusercontent.com/ntakafumi/ImageToPlayable/main/docs/media/web-robot.png). Right-click the image and save it as a single PNG.
+2. [Launch the app](https://takafumina.itch.io/image2playable). Select **English** at the top left, then **Choose a 2×2 sheet** and pick the PNG.
+3. Click the robot scene. Move with the arrow keys or WASD, hold Shift to run and press Space to jump.
+4. Choose **Download GLB** to save the model and its four animations in one file. Reopen it with **Try an existing GLB**.
+
+![The input and download controls on the left and the robot preview on the right](docs/media/web-en.png)
+
+**For your own drawing**, use a full-body biped with arms held away from the torso on a white or transparent background. Use **Choose a front view** for one drawing. For a sheet, put the front and right-facing views above the back and left-facing views.
+
+The browser adds depth to the front outline on your device. Side textures can stretch and limbs may distort. The GLB contains idle, walk, run and jump. The viewer supplies the vertical jump trajectory. See [motion credits and terms](web/README.md#credits).
+
+## Build a character in Colab and explore a town
+
+The remaining instructions describe the Colab workflow. It uses GPU models for reconstruction and includes a fifth motion, jogging.
 
 <p align="center">
   <a href="https://colab.research.google.com/github/ntakafumi/ImageToPlayable/blob/main/01_Image_to_Taka_Motion_L4.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>

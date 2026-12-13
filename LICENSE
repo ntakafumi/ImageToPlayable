@@ -24,3 +24,10 @@ mesh-generation environment are restricted to non-commercial research and
 evaluation use. Read LICENSING.md and THIRD_PARTY_NOTICES.md before execution.
 
 No blanket commercial-use permission for the complete pipeline is granted.
+
+Browser edition (web/)
+* Original implementation and documentation: MIT (LICENSES/MIT.txt).
+* Three.js bundled in app.js: MIT (web/THREE-LICENSE.txt).
+* Motion data including its bundled copy: see MOTIONS_LICENSE.md.
+* Logos and demo media are outside the code license. The AI-generated
+  robot sheet in docs/media/web-robot.png may be used for this tutorial.

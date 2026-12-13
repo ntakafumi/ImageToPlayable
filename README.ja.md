@@ -2,14 +2,37 @@
 
 <h1 align="center">Image2Playable</h1>
 
-<p align="center">
-  <b>絵を 1 枚。出てくるのは、自分で動かせるキャラクター。</b><br>
-  キャラクターの絵を 1 枚渡すと、3D モデルを作り、骨を入れ、<br>
-  歩く・走る・跳ぶを覚えさせて、ブラウザで操作できる形にして返します。<br>
-  Google Colab で動きます。手でモデルを作ることも、骨を入れることもありません。
-</p>
+**[itch.ioでWeb版を開く](https://takafumina.itch.io/image2playable)**　｜　[English](README.md)　｜　[Web版のソース](web/)
 
-<p align="center"><a href="README.md">English</a> | <b>日本語</b></p>
+## まずはロボットを動かしてみよう
+
+パソコンのブラウザで、絵から立体のキャラクターを作って動かせます。
+インストールやColabの設定は不要です。
+
+[![ロボットが試走画面で歩き、走って跳ぶ様子](docs/media/web-demo.gif)](docs/media/web-demo.mp4)
+
+[試走動画を開く（8秒、MP4）](docs/media/web-demo.mp4)
+
+1. [練習用の四面図を開きます](https://raw.githubusercontent.com/ntakafumi/ImageToPlayable/main/docs/media/web-robot.png)。画像を右クリックしてPNGのまま保存します。
+2. [Web版](https://takafumina.itch.io/image2playable)を起動し、左上の言語を「日本語」にします。「四面図を選ぶ」で保存したPNGを1枚選びます。
+3. ロボットが現れたら、画面をクリックします。矢印キーかWASDで移動し、Shiftを押しながら走ります。Spaceでジャンプします。
+4. 「GLBを保存」を押すと、立体モデルと4つの動作が入ったファイルを保存できます。「既存のGLBを試す」で開き直せます。
+
+![左側に四面図の選択とGLB保存、右側に試走中のロボット](docs/media/web-ja.png)
+
+**自分の絵を使う場合**は、白か透明の背景で、両腕を少し広げた二足キャラの全身を描きます。
+正面だけなら「正面画を選ぶ」を使います。
+四面図は上段に正面と画面右向き、下段に背面と画面左向きを並べます。
+
+Web版は端末内で正面の輪郭に厚みをつけます。
+横から見ると模様が伸びたり、手足が変形したりすることがあります。
+待機、歩行、走行、ジャンプのうち、ジャンプの上下移動は試走画面が加えます。
+[モーションのクレジット表記と利用条件](web/README.md#credits)もご覧ください。
+
+## Colab版で立体を生成して街を走る
+
+ここからはGPUで形状を推定するColab版の説明です。
+こちらはジョギングを含めた5種類の動作に対応します。
 
 <p align="center">
   <a href="https://colab.research.google.com/github/ntakafumi/ImageToPlayable/blob/main/01_Image_to_Taka_Motion_L4.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>

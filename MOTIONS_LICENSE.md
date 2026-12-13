@@ -14,3 +14,9 @@ Taka or Takanyan images, character meshes, textures, names as trademarks, or the
 No NVIDIA weights or third-party motion dataset files are distributed here.
 Some of the creator's motion-development workflow used Kimodo-generated motion,
 subsequently adjusted for the game. Kimodo model weights and code are not included.
+
+The same author grants the same CC BY 4.0 terms for the four motion tracks
+in web/taka-motion.json and their bundled copy in web/app.js. Both versions
+use the same Taka source model. The browser adaptation samples local joint
+rotations, blends clip boundaries and corrects ground height. Credit the
+motion reference above and indicate further changes when sharing adaptations.
