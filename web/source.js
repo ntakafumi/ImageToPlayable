@@ -1,12 +1,10 @@
+import {checkA} from './src/pose'
 import taka from './taka-motion.json'
 import * as T from 'three'
-import {GLTFExporter} from 'three/examples/jsm/exporters/GLTFExporter.js'
-import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
-import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 
-const element = id => document.getElementById(id)
+
 const canvas = (width,height) => Object.assign(document.createElement('canvas'),{width,height})
-function silhouette(image) {
+function silhouette(image,view) {
   const scale=Math.min(1,1536/Math.max(image.width,image.height))
   const w=Math.round(image.width*scale), h=Math.round(image.height*scale)
   const ctx=canvas(w,h).getContext('2d',{willReadFrequently:true})
@@ -45,6 +43,7 @@ function silhouette(image) {
   const grid=canvas(W,H).getContext('2d')
   grid.drawImage(ctx.canvas,left,top,width,height,0,0,W,H)
   const pixels=grid.getImageData(0,0,W,H).data
+  if(view)checkA(W,H,pixels,view)
   const atlas=canvas(width*2,height), paint=atlas.getContext('2d')
   paint.drawImage(ctx.canvas,left,top,width,height,0,0,width,height)
   // Fill the back from the outer regions of each row, with no mirrored face.
@@ -140,6 +139,7 @@ function profileChart(bitmap){
   const chart=canvas(Math.max(width,256),height)
   const ctx=chart.getContext('2d')
   const image=ctx.createImageData(chart.width,height)
+  chart.widthPerHeight=new Float32Array(height)
   // Track the load-bearing silhouette upwards from the feet. A detached
   // accessory must not stretch the intervening background over the leg.
   let track=null
@@ -158,6 +158,7 @@ function profileChart(bitmap){
       continue
     }
     let first=runs[0][0],last=runs.at(-1)[1]
+    chart.widthPerHeight[y]=(last-first+1)/height
     if(y>height*.59){
       const score=([a,b])=>b-a+(track?3*Math.max(0,Math.min(b,track[1])-Math.max(a,track[0])):0)
       ;[first,last]=runs.reduce((best,r)=>score(r)>score(best)?r:best)
@@ -197,7 +198,42 @@ function profileChart(bitmap){
   return chart
 }
 
-function projectProfiles(atlas,sides,positions,uv,indices,joints,weights,H){
+// Fit the upper head to the two profile silhouettes. Measure in fractions
+// of character height so that each cell can have its own scale and margin.
+function fitHead(sides,pixels,W,H){
+ const {smoothstep:S,clamp}=T.MathUtils
+ let neck=.25,best=Infinity
+ const fw=[]
+ for(let j=0;j<H;j++){
+  let a=0,b=W-1
+  while(a<b&&pixels[4*(j*W+a)+3]<128)a++
+  while(b>a&&pixels[4*(j*W+b)+3]<128)b--
+  fw.push([a,b])
+  if(j>H*.123&&j<H*.392&&b-a>H*.03&&b-a<best){neck=j/H;best=b-a}
+ }
+ const measures=Array.from({length:H},(_,j)=>{
+  const z=sides.map(c=>c.widthPerHeight[Math.min(c.height-1,Math.floor((j+.5)/H*c.height))])
+  return Math.min((z[0]+z[1])*.5,Math.min(...z)*1.2)
+ })
+ const widths=fw.slice(Math.round(.28*neck*H),Math.round(.79*neck*H)).map(([a,b])=>b-a).sort((a,b)=>a-b)
+ const base=widths[Math.floor(widths.length*.34)]||W
+ const rows=fw.map(([a,b],j)=>{
+  const y=j/H,near=measures.slice(Math.max(0,j-2),j+3).sort((a,b)=>a-b)
+  const r=clamp(near[near.length>>1],.024,Math.min(.52,Math.max((b-a)/H,.05)*1.28))
+  const factor=S(y/neck,.09,.24)*(1-S(y/neck,.9,1.08))
+  return {a,b,r,factor,overhang:clamp((b-a-base)/Math.max(1,b-a),0,.30)}
+ })
+ return {neck,rows,adjust(x,y,z,dist){
+  const row=rows[Math.min(H-1,y)]
+  if(!row.factor||dist===0)return z
+  const t=clamp(Math.abs((2*x-row.a-row.b-1)/Math.max(1,row.b-row.a+1)),0,1)
+  const rad=row.r*Math.pow(Math.max(.001,1-t**1.55),1/1.55)
+  const tip=Math.sqrt(Math.min(dist/3,1))
+  return T.MathUtils.lerp(z,rad*tip,row.factor*.94)
+ }}
+}
+
+function projectProfiles(atlas,sides,positions,uv,indices,joints,weights,H,head){
   const width=atlas.width/2
   const combined=canvas(4*width,atlas.height)
   const paint=combined.getContext('2d')
@@ -223,7 +259,10 @@ function projectProfiles(atlas,sides,positions,uv,indices,joints,weights,H){
     const row=rowFor(id)
     const z=positions[3*id+2]
     const depth=Math.max(.025,row.depth)
-    const u=.5+(side===0?1:-1)*(z>0?.35:.48)*z/depth
+    const skull=1-uv[2*id+1]<head.neck*.98
+    const q=head.rows[Math.min(H-1,Math.round((1-uv[2*id+1])*H))]
+    const gain=.51-.245*T.MathUtils.smoothstep(q.overhang,.025,.12)
+    const u=.5+(side===0?1:-1)*(skull?T.MathUtils.clamp(z/depth*gain,-.45,.295):(z>0?.35:.48)*z/depth)
     positions.push(...positions.slice(id*3,id*3+3))
     joints.push(...joints.slice(id*4,id*4+4))
     weights.push(...weights.slice(id*4,id*4+4))
@@ -247,6 +286,10 @@ function projectProfiles(atlas,sides,positions,uv,indices,joints,weights,H){
       if(joint===5||joint===9) forearm+=weights[id*4+k]
     }
     if(forearm>.94) continue
+    // Profile pictures show the hand hanging in front of the hip. Keep the
+    // front and back leg colors there, rather than painting extra hands.
+    const h=1-uv[2*id+1]
+    if(h>.405&&h<.67&&forearm<.08) continue
     const row=rowFor(id)
     const fraction=(x-row.left)/Math.max(.001,row.right-row.left)
     const side=fraction<.5?0:1
@@ -254,8 +297,13 @@ function projectProfiles(atlas,sides,positions,uv,indices,joints,weights,H){
     const facing=side===0?-normal.x:normal.x
     // Outer surfaces only: arms can hide the torso in a profile drawing.
     const edge=Math.min(fraction,1-fraction)
-    if(edge>(z>0?.085:.18) || facing<.32) continue
-    if(Math.abs(z)>(z>0?.74:.88)*row.depth && facing<.85) continue
+    if(1-uv[2*id+1]<head.neck*.98){
+      const q=head.rows[Math.min(H-1,Math.round(h*H))]
+      if(edge>(z>0?.049:.076)+q.overhang*.54)continue
+    }else{
+      if(edge>(z>0?.085:.18) || facing<.32)continue
+      if(Math.abs(z)>(z>0?.74:.88)*row.depth&&facing<.85)continue
+    }
     for(let j=k;j<k+3;j++) indices[j]=projected(indices[j],side)
   }
   return combined
@@ -300,13 +348,14 @@ function traceArms(cells,W,H){
   return {mask,arms}
 }
 
-function character(image,profile,back,sides){
-  const {W,H,pixels,atlas}=silhouette(image)
+function character(image,profile,back,sides,depth=.90){
+  const {W,H,pixels,atlas}=silhouette(image,'front')
+  const head=sides?fitHead(sides,pixels,W,H):null
   const depths=profile?profileHead(profile,atlas,W,H,pixels):null
   const paint=atlas.getContext('2d')
   const w=atlas.width/2,h=atlas.height
   if(back){
-    const rear=silhouette(back)
+    const rear=silhouette(back,'back')
     // Preserve the back view while conforming each row to the front silhouette.
     const src=rear.original
     // UV resampling can magnify a single antialiased background pixel.
@@ -476,7 +525,7 @@ function character(image,profile,back,sides){
     const radius=T.MathUtils.lerp(base*(1-.27*armTaper),palm,hand*along)
     const z=.001+radius+(sign<0 && depths ? Math.max(0,depths[y]-.16)*.55*Math.sqrt(Math.min(1,dist[i]/21)):0)
     const id=positions.length/3
-    positions.push(X,Y,sign*z*Number(element("depth").value)/100)
+    positions.push(X,Y,sign*(head?head.adjust(x,y,z,dist[i]):z)*depth)
     uv.push((Math.max(.5,Math.min(W-.5,x))/W+(sign<0?1:0))/2,1-y/H)
     const smooth=T.MathUtils.smoothstep
     const estimatedArm=(1-smooth(Y,1.25,1.45))*smooth(Math.abs(X),.19+.34*(1.3-Y),.35+.34*(1.3-Y))*smooth(Y,.5,.74)
@@ -583,7 +632,9 @@ function character(image,profile,back,sides){
     }
     for(let axis=0;axis<3;axis++) positions[3*copy+axis]=positions[3*src+axis]
   }
-  const painted=sides?projectProfiles(atlas,sides,positions,uv,indices,joints,weights,H):atlas
+  const painted=sides?projectProfiles(atlas,sides,positions,uv,indices,joints,weights,H,head):atlas
+  // Clean unused influences, including UV seam duplicates.
+  for(let i=0;i<joints.length;i++) if(weights[i]===0) joints[i]=0
   const texture=new T.CanvasTexture(painted)
   texture.colorSpace=T.SRGBColorSpace
   const geometry=new T.BufferGeometry()
@@ -654,290 +705,4 @@ function clips(mesh){
   return actions
 }
 
-const stage=element('stage'), status=element('status'), save=element('save')
-const scene=new T.Scene(), camera=new T.PerspectiveCamera(32,1,.01,100)
-const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
-renderer.setPixelRatio(Math.min(devicePixelRatio,2))
-stage.prepend(renderer.domElement)
-const orbit=new OrbitControls(camera,renderer.domElement)
-orbit.target.set(0,1.14,0)
-orbit.enablePan=false
-orbit.minDistance=1.2
-orbit.maxDistance=10
-const grid=new T.GridHelper(20,40,0x739b92,0xb3cdc4)
-scene.add(grid,new T.HemisphereLight(0xffffff,0xaaaaaa,2))
-const moves=[...element('moves').children],angles=[...element('angles').children]
-let model,mixer,animations,mode=0,angle=0
-function view(n){
-  angle=n
-  const theta=[0,Math.PI/4,Math.PI/2,Math.PI][n]
-  const radius=Math.max(5.6,3.65/camera.aspect)
-  const heading=theta+(model?.rotation.y||0)
-  camera.position.set(orbit.target.x+radius*Math.sin(heading),1.42+followHeight,orbit.target.z+radius*Math.cos(heading))
-  orbit.update()
-  angles.forEach((b,i)=>b.classList.toggle('active',i===n))
-}
-new ResizeObserver(()=>{
-  camera.aspect=stage.clientWidth/stage.clientHeight
-  camera.updateProjectionMatrix()
-  renderer.setSize(stage.clientWidth,stage.clientHeight)
-  view(angle)
-}).observe(stage)
-let jumpAction=null,ground=0,followHeight=0,cityJump=false
-function lift(height){
-  model.position.y=ground+height
-  const follow=height*.7
-  camera.position.y+=follow-followHeight
-  orbit.target.y+=follow-followHeight
-  followHeight=follow
-}
-function play(n){
-  mode=n
-  moves.forEach((b,i)=>b.classList.toggle('active',i===n))
-  if(!mixer) return
-  mixer.stopAllAction()
-  lift(0)
-  const action=mixer.clipAction(animations[n]).reset()
-  jumpAction=n===3?action:null
-  if(jumpAction){
-    action.setLoop(T.LoopOnce,1)
-    action.clampWhenFinished=true
-  }
-  action.play()
-}
-const keys=new Set(), controls=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','ShiftLeft','ShiftRight','Space'])
-const surface=renderer.domElement
-surface.tabIndex=0
-surface.setAttribute('aria-label','試走 / Playtest')
-const focusStage=()=>surface.focus({preventScroll:true})
-surface.addEventListener('pointerdown',focusStage)
-let driving=false
-const direction=new T.Vector3(),forward=new T.Vector3(),right=new T.Vector3()
-const held=(a,b)=>Number(keys.has(a)||keys.has(b))
-function steer(dt){
-  const x=held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
-  const z=held('KeyW','ArrowUp')-held('KeyS','ArrowDown')
-  const run=held('ShiftLeft','ShiftRight')
-  const next=x||z?(run?2:1):0
-  if(!jumpAction && mode!==next) play(next)
-  if(!next) return
-  camera.getWorldDirection(forward)
-  forward.y=0
-  forward.normalize()
-  right.crossVectors(forward,camera.up)
-  direction.copy(forward).multiplyScalar(z).addScaledVector(right,x).normalize()
-  model.rotation.y=Math.atan2(direction.x,direction.z)
-  direction.multiplyScalar(dt*(run?2.5:1))
-  model.position.add(direction)
-  camera.position.add(direction)
-  orbit.target.add(direction)
-  grid.position.x=Math.round(orbit.target.x/.5)*.5
-  grid.position.z=Math.round(orbit.target.z/.5)*.5
-  angles.forEach(b=>b.classList.remove('active'))
-}
-function stopDriving(){
-  keys.clear()
-  if(driving && !jumpAction && mode) play(0)
-}
-window.addEventListener('keydown',e=>{
-  if(!model||!controls.has(e.code)||e.altKey||e.ctrlKey||e.metaKey||
-     e.target.closest?.('input,select,textarea,[contenteditable],summary,button,a')) return
-  if(e.code.startsWith('Shift')){keys.add(e.code);return}
-  e.preventDefault()
-  if(e.repeat) return
-  keys.add(e.code)
-  driving=true
-  if(e.code==='Space'&&!jumpAction) play(3)
-})
-window.addEventListener('keyup',e=>keys.delete(e.code))
-window.addEventListener('blur',stopDriving)
-document.addEventListener('visibilitychange',()=>{if(document.hidden) stopDriving()})
-moves.forEach((b,i)=>b.onclick=()=>{driving=false;keys.clear();play(i);focusStage()})
-angles.forEach((b,i)=>b.onclick=()=>{view(i);focusStage()})
-const clock=new T.Clock()
-renderer.setAnimationLoop(()=>{
-  const dt=Math.min(.08,clock.getDelta())
-  mixer?.update(dt)
-  if(jumpAction){
-    if(cityJump){
-      const t=jumpAction.time
-      lift(Math.max(0,6.2*t-8*t*t)*2/1.7)
-    }
-    if(!jumpAction.isRunning()) play(0)
-  }
-  if(driving) steer(dt)
-  else if(mixer && (mode===1||mode===2)) {
-    const center=orbit.target.z
-    grid.position.z=center+(grid.position.z-center-dt*(mode===1?1:2.5))%.5
-  }
-  renderer.render(scene,camera)
-})
-function release(object){
-  object?.traverse(o=>{
-    o.geometry?.dispose()
-    o.material?.map?.dispose()
-    o.material?.dispose()
-    o.skeleton?.dispose()
-  })
-}
-let current=null
-const depth=element('depth')
-depth.oninput=()=>element('amount').textContent=depth.value+'%'
-element('sides').onchange=()=>{if(current?.sheet) load(current.file,true)}
-depth.onchange=()=>{if(current) load(current.file,current.sheet)}
-element('sheet').onchange=e=>{if(e.target.files.length) load(e.target.files[0],true)}
-async function load(file,sheet=false){
-  const input=element('file')
-  depth.disabled=element("sheet").disabled=input.disabled=element('model').disabled=true
-  show('loading')
-  let bitmap,mesh,profile,back,sides
-  try {
-    let data
-    if(file.name.toLowerCase().endsWith('.glb')){
-      data=await file.arrayBuffer()
-    } else {
-      bitmap=await createImageBitmap(file)
-      if(sheet){
-        const w=Math.floor(bitmap.width/2),h=Math.floor(bitmap.height/2)
-        back=await createImageBitmap(bitmap,0,h,w,h)
-        if(element('sides').checked){
-          sides=[]
-          for(const y of [0,h]){
-            const side=await createImageBitmap(bitmap,w,y,w,h)
-            sides.push(profileChart(side))
-            side.close()
-          }
-        }
-        const front=await createImageBitmap(bitmap,0,0,w,h)
-        bitmap.close()
-        bitmap=front
-      }else if(element('profile').files.length){
-        profile=await createImageBitmap(element('profile').files[0])
-      }
-      mesh=character(bitmap,profile,back,sides)
-      const group=new T.Scene()
-      group.add(mesh)
-      data=await new GLTFExporter().parseAsync(group,{binary:true,animations:clips(mesh)})
-    }
-    const manager=new T.LoadingManager()
-    manager.setURLModifier(url=>{
-      if(!/^(blob:|data:)/.test(url)) throw Error('external')
-      return url
-    })
-    const parsed=await new GLTFLoader(manager).parseAsync(data,'')
-    const ordered=['idle','walk','run','jump'].map(name=>parsed.animations.find(clip=>clip.name.toLowerCase().startsWith(name)))
-    if(ordered.some(clip=>!clip)) throw Error('clips')
-    const bounds=new T.Box3().setFromObject(parsed.scene,true)
-    const scale=2/(bounds.max.y-bounds.min.y)
-    const center=bounds.getCenter(new T.Vector3())
-    const frame=new T.Group()
-    frame.add(parsed.scene)
-    frame.scale.setScalar(scale)
-    frame.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale)
-    if(!parsed.scene.getObjectByProperty('isSkinnedMesh',true)) throw Error('invalid')
-    if(model) {
-      scene.remove(model)
-      release(model)
-      URL.revokeObjectURL(save.href)
-    }
-    current=mesh?{file,sheet}:null
-    keys.clear()
-    driving=false
-    followHeight=0
-    orbit.target.set(0,1.14,0)
-    grid.position.set(0,0,0)
-    model=frame
-    ground=frame.position.y
-    cityJump=parsed.scene.getObjectByProperty('isSkinnedMesh',true).userData.jumpSource===taka.source+' / Jump_preview'
-    scene.add(model)
-    mixer=new T.AnimationMixer(model)
-    animations=ordered
-    play(0)
-    view(0)
-    focusStage()
-    save.href=URL.createObjectURL(new Blob([data],{type:'model/gltf-binary'}))
-    save.hidden=false
-    show('ready',' · '+(data.byteLength/1e6).toFixed(1)+' MB')
-  } catch(error){
-    show(Object.hasOwn(messages,error.message)?error.message:'failed','',Boolean(model))
-  } finally {
-    release(mesh)
-    bitmap?.close()
-    profile?.close()
-    back?.close()
-    element('sheet').value=''
-    element('sheet').disabled=false
-    depth.disabled=!current&&Boolean(model)
-    input.value=''
-    element('model').value=''
-    input.disabled=element('model').disabled=false
-  }
-}
-element('model').onchange=e=>{if(e.target.files.length) load(e.target.files[0])}
-element('file').onchange=e=>{if(e.target.files.length) load(e.target.files[0])}
-const messages={
-  "background": [
-    "透明または白背景の全身画を選んでください。",
-    "Choose a full-body image with a transparent or white background."
-  ],
-  "portrait": [
-    "縦長の全身画を使ってください。",
-    "Use a portrait-format full-body image."
-  ],
-  "external": [
-    "外部参照のあるGLBです。",
-    "Choose a self-contained GLB without external files."
-  ],
-  "clips": [
-    "Idle・Walk・Run・Jump を含むGLBを選んでください。",
-    "Choose a GLB with Idle, Walk, Run and Jump clips."
-  ],
-  "invalid": [
-    "GLBを検証できませんでした。",
-    "Could not validate the GLB."
-  ],
-  "failed": [
-    "読み込めませんでした。画像またはGLBを確認してください。",
-    "Could not load this file. Check your image or GLB."
-  ],
-  "previous": [
-    "（表示・保存は前のモデル）",
-    " The previous model is still shown and available for download."
-  ],
-  "loading": [
-    "処理中…",
-    "Processing…"
-  ],
-  "initial": [
-    "画像を選ぶと試走が始まります。",
-    "Choose an image to start."
-  ],
-  "ready": [
-    "4動作を収録",
-    "4 motions ready"
-  ]
-}
-const language=element('language')
-const labels=[...document.querySelectorAll('[data-en]')]
-for(const label of labels) label.dataset.ja=label.textContent
-let state='initial',detail='',previous=false
-function refresh(){
-  const lang=language.value
-  document.documentElement.lang=lang
-  for(const label of labels) label.textContent=label.dataset[lang]
-  const translate=key=>messages[key][lang==='en'?1:0]
-  status.textContent=translate(state)+detail+(previous?translate('previous'):'')
-}
-function show(key,suffix='',keep=false){
-  state=key
-  detail=suffix
-  previous=keep
-  refresh()
-}
-try{language.value=localStorage.getItem('hakoniwa.lab.lang')==='en'?'en':'ja'}catch{}
-language.onchange=()=>{
-  try{localStorage.setItem('hakoniwa.lab.lang',language.value)}catch{}
-  refresh()
-}
-refresh()
-
+export {silhouette, character, clips, traceArms, profileChart}

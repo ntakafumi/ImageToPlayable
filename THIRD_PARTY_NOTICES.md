@@ -21,7 +21,7 @@ No character meshes, textures, model weights, or complete upstream source trees 
 Pinned source commits and weight revisions are specified in reference/setup_l4.py,
 reference/generate_mesh.py and reference/rig_mesh.py. Transitive dependencies have
 additional terms. A permissive tutorial-code license does not replace those terms.
-The viewer fetches Three.js from jsDelivr at runtime; internet access is required.
+The Colab viewer fetches Three.js from jsDelivr at runtime and requires internet access. The browser edition embeds Three.js in web/index.html.
 
 ## Restrictions in the installed image-generation environment
 

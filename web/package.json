@@ -1,9 +1,9 @@
 {
-  "name": "image2playable-web",
-  "private": true,
-  "scripts": {
-    "build": "esbuild source.js --bundle --minify --outfile=app.js"
-  },
-  "dependencies": {"three": "0.187.0"},
-  "devDependencies": {"esbuild": "0.21.5"}
+  "name":"image2playable-browser",
+  "version":"0.2.1",
+  "private":true,
+  "type":"module",
+  "scripts":{"build":"node build.cjs","test":"node tests/check.cjs"},
+  "dependencies":{"three":"0.187.0"},
+  "devDependencies":{"esbuild":"0.28.2","gltf-validator":"2.0.0-dev.3.10","playwright":"1.62.1"}
 }

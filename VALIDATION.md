@@ -71,3 +71,9 @@ One animated yellow robot GLB completed the UV Tile experiment on a Colab NVIDIA
 Basic-motion exports from free Colab T4 contained skins and all five clips: `Idle_preview`, `Walk_preview`, `Jog_preview`, `Run_preview` and `Jump_preview`. The demonstration renders three characters.
 
 A separate end-to-end run on a Tesla T4 used Compute Units. Kimodo-SOMA-RP-v1.2 generated 300 frames at 30 fps (seed 2201), and ImageToPlayable wrote `ActionF_preview` and the `KeyF` mapping into the Takanyan GLB. Chrome playback started on a real F key event and returned to idle. The embedded dance clip lasted about 9.97 seconds. Export validation completed with warnings. This run established T4 compatibility for the tested prompt and character.
+
+## Browser edition 0.2.1 · 2026-12-30
+
+Four front drawings and four matching 2 × 2 sheets were processed in Chromium with the default settings. Each output had one skin with ten joints and four animations. All eight GLBs passed glTF Validator with zero errors and warnings. The web test also checks the language buttons, depth controls and a sandbox with scripts and downloads enabled. The robot sheet in docs/media was one of the inputs. Character GLBs are kept out of this repository.
+
+The front view of a thin mechanical gripper can lose its outline with the body-part method. Check the silhouette and try Classic if needed. Side projections can stretch at the arm or an ear. Pose validation uses the front and back silhouettes and can reject obscured limbs.

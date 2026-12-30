@@ -4,24 +4,24 @@
 
 **[Launch the browser edition on itch.io](https://takafumina.itch.io/image2playable)** | [日本語](README.ja.md) | [Web source](web/)
 
-## Try the robot first
+## Browser edition 0.2.1
 
-Turn a drawing into a playable character on a desktop browser. No installation or Colab setup is required.
+[Open Image2Playable on itch.io](https://takafumina.itch.io/image2playable) or open the included [web/index.html](web/index.html) after downloading the repository. Choose **English** or **日本語** at the top right. Your artwork is processed on your device.
 
-[![The robot walks, runs and jumps in the browser](docs/media/web-demo.gif)](docs/media/web-demo.mp4)
+![Four views with the yellow robot, Settings above the preview and Save GLB below.](docs/media/web-en.png)
 
-[Watch the 8-second recording (MP4)](docs/media/web-demo.mp4)
+1. Choose **Single image** for a front-facing drawing or **Four views** for one 2 × 2 sheet.
+2. Select a PNG, JPG or WebP. Generation starts automatically. Use a full-body biped on white or transparent with both arms angled down and out and the legs slightly apart. Leave visible gaps at the armpits and between the legs in front and back views.
+3. Drag the preview to rotate. Select **Walk** or **Run** to check the limbs. Use **Settings** before or after generation to adjust depth and method.
+4. Select **Save GLB**. The file contains idle, walk, run and jump. The viewer supplies the jump height.
 
-1. [Open the practice sheet](https://raw.githubusercontent.com/ntakafumi/ImageToPlayable/main/docs/media/web-robot.png). Right-click the image and save it as a single PNG.
-2. [Launch the app](https://takafumina.itch.io/image2playable). Select **English** at the top left, then **Choose a 2×2 sheet** and pick the PNG.
-3. Click the robot scene. Move with the arrow keys or WASD, hold Shift to run and press Space to jump.
-4. Choose **Download GLB** to save the model and its four animations in one file. Reopen it with **Try an existing GLB**.
+For a four-view sheet, place the front and right-facing views on top, back and left-facing below. Align the heights and leave clear gutters. The [yellow robot sheet](docs/media/web-robot.png) illustrates the layout.
 
-![The input and download controls on the left and the robot preview on the right](docs/media/web-en.png)
+[![The yellow robot idles, walks, runs and jumps in the new preview.](docs/media/web-demo.gif)](docs/media/web-demo.mp4)
 
-**For your own drawing**, use a full-body biped with arms held away from the torso on a white or transparent background. Use **Choose a front view** for one drawing. For a sheet, put the front and right-facing views above the back and left-facing views.
+[Watch the 8-second demo (MP4)](docs/media/web-demo.mp4)
 
-The browser adds depth to the front outline on your device. Side textures can stretch and limbs may distort. The GLB contains idle, walk, run and jump. The viewer supplies the vertical jump trajectory. See [motion credits and terms](web/README.md#credits).
+Single image estimates the hidden surfaces. By body part rounds the head and limbs individually. If a small feature disappears, try Classic silhouette. Four views adds side and back detail, although patterns can stretch near seams. See [web controls, tests and motion credits](web/README.md).
 
 ## Build a character in Colab and explore a town
 
