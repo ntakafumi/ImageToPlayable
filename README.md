@@ -4,9 +4,9 @@
 
 **[Launch the browser edition on itch.io](https://takafumina.itch.io/image2playable)** | [日本語](README.ja.md) | [Web source](web/)
 
-## Browser 0.3.0 preview
+## Browser edition 0.3.0
 
-Download [the standalone HTML](web/index.html) and open it locally. This branch fits mesh cross sections against the input silhouettes. The [main branch](https://github.com/ntakafumi/ImageToPlayable/tree/main/web), screenshots below and existing itch.io page refer to version 0.2.1.
+Image2Playable now compares the mesh with the input silhouettes and adjusts its cross sections automatically. Four-view projection keeps facial marks on the front and limits overlap at the temples. Shape IoU measures silhouette overlap only. Check texture and movement in the viewer. Screenshots below show 0.2.1.
 
 [Open Image2Playable on itch.io](https://takafumina.itch.io/image2playable) or open the included [web/index.html](web/index.html) after downloading the repository. Choose **English** or **日本語** at the top right. Your artwork is processed on your device.
 

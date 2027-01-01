@@ -261,8 +261,13 @@ function projectProfiles(atlas,sides,positions,uv,indices,joints,weights,H,head)
     const depth=Math.max(.025,row.depth)
     const skull=1-uv[2*id+1]<head.neck*.98
     const q=head.rows[Math.min(H-1,Math.round((1-uv[2*id+1])*H))]
-    const gain=.34-.12*T.MathUtils.smoothstep(q.overhang,.025,.12)
-    const u=.5+(side===0?1:-1)*(skull?T.MathUtils.clamp(z/depth*gain,-.36,.19):(z>0?.35:.48)*z/depth)
+    // Keep facial landmarks on the front chart. Only sample the rearward
+    // strip of the profile for the temple; a second eye or cheek can be
+    // anywhere on the forward half of the side drawing.
+    const zUnit=T.MathUtils.clamp(z/depth,-1,1)
+    const over=T.MathUtils.smoothstep(q.overhang,.08,.24)
+    const temple=-.172+.092*zUnit
+    const u=.5+(side===0?1:-1)*(skull?T.MathUtils.lerp(temple,.30*zUnit,over):.34*zUnit)
     positions.push(...positions.slice(id*3,id*3+3))
     joints.push(...joints.slice(id*4,id*4+4))
     weights.push(...weights.slice(id*4,id*4+4))
@@ -285,12 +290,18 @@ function projectProfiles(atlas,sides,positions,uv,indices,joints,weights,H,head)
       const joint=joints[id*4+k]
       if(joint===5||joint===9) forearm+=weights[id*4+k]
     }
-    if(forearm>.45) continue
+    if(forearm>.45){
+      const flank=x<0?0:1
+      if(Math.abs(z)<.058 && Math.abs(x)>.18){
+        for(let j=k;j<k+3;j++)indices[j]=projected(indices[j],flank)
+      }
+      continue
+    }
     // Profile pictures show the hand hanging in front of the hip. Keep the
     // front and back leg colors there, rather than painting extra hands.
     const h=1-uv[2*id+1]
     if(h>head.neck*.98&&h<.82){
-      if(forearm>.1||Math.abs(x)<.10||Math.abs(z)>.17)continue
+      if(forearm>.1||Math.abs(x)<.10||Math.abs(z)>.115)continue
       const side=x<0?0:1
       for(let j=k;j<k+3;j++)indices[j]=projected(indices[j],side)
       continue
@@ -545,7 +556,17 @@ function character(image,profile,back,sides,depth=.90){
     }
     const id=positions.length/3
     positions.push(X,Y,sign*shape*depth)
-    uv.push((Math.max(.5,Math.min(W-.5,x))/W+(sign<0?1:0))/2,1-y/H)
+    // For separated limbs sample a short distance inside the contour.
+    // This keeps the outline from covering the entire rounded rim.
+    let paintX=x
+    if(head && onArm){
+      let a=x,b=x
+      while(a>0 && inside(a-1,y))a--
+      while(b<W && inside(b,y))b++
+      const inset=Math.min(3,(b-a)*.17)
+      paintX=T.MathUtils.lerp(x,T.MathUtils.clamp(x,a+inset,b-inset),along)
+    }
+    uv.push((Math.max(.5,Math.min(W-.5,paintX))/W+(sign<0?1:0))/2,1-y/H)
     const smooth=T.MathUtils.smoothstep
     const estimatedArm=(1-smooth(Y,1.25,1.45))*smooth(Math.abs(X),.19+.34*(1.3-Y),.35+.34*(1.3-Y))*smooth(Y,.5,.74)
     // A detached accessory below the armpit cannot follow the elbow.
