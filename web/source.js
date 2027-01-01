@@ -209,7 +209,7 @@ function fitHead(sides,pixels,W,H){
   while(a<b&&pixels[4*(j*W+a)+3]<128)a++
   while(b>a&&pixels[4*(j*W+b)+3]<128)b--
   fw.push([a,b])
-  if(j>H*.123&&j<H*.392&&b-a>H*.03&&b-a<best){neck=j/H;best=b-a}
+  if(j>H*.123&&j<H*.535&&b-a>H*.03&&b-a<best){neck=j/H;best=b-a}
  }
  const measures=Array.from({length:H},(_,j)=>{
   const z=sides.map(c=>c.widthPerHeight[Math.min(c.height-1,Math.floor((j+.5)/H*c.height))])
@@ -261,8 +261,8 @@ function projectProfiles(atlas,sides,positions,uv,indices,joints,weights,H,head)
     const depth=Math.max(.025,row.depth)
     const skull=1-uv[2*id+1]<head.neck*.98
     const q=head.rows[Math.min(H-1,Math.round((1-uv[2*id+1])*H))]
-    const gain=.51-.245*T.MathUtils.smoothstep(q.overhang,.025,.12)
-    const u=.5+(side===0?1:-1)*(skull?T.MathUtils.clamp(z/depth*gain,-.45,.295):(z>0?.35:.48)*z/depth)
+    const gain=.34-.12*T.MathUtils.smoothstep(q.overhang,.025,.12)
+    const u=.5+(side===0?1:-1)*(skull?T.MathUtils.clamp(z/depth*gain,-.36,.19):(z>0?.35:.48)*z/depth)
     positions.push(...positions.slice(id*3,id*3+3))
     joints.push(...joints.slice(id*4,id*4+4))
     weights.push(...weights.slice(id*4,id*4+4))
@@ -285,11 +285,16 @@ function projectProfiles(atlas,sides,positions,uv,indices,joints,weights,H,head)
       const joint=joints[id*4+k]
       if(joint===5||joint===9) forearm+=weights[id*4+k]
     }
-    if(forearm>.94) continue
+    if(forearm>.45) continue
     // Profile pictures show the hand hanging in front of the hip. Keep the
     // front and back leg colors there, rather than painting extra hands.
     const h=1-uv[2*id+1]
-    if(h>.405&&h<.67&&forearm<.08) continue
+    if(h>head.neck*.98&&h<.82){
+      if(forearm>.1||Math.abs(x)<.10||Math.abs(z)>.17)continue
+      const side=x<0?0:1
+      for(let j=k;j<k+3;j++)indices[j]=projected(indices[j],side)
+      continue
+    }
     const row=rowFor(id)
     const fraction=(x-row.left)/Math.max(.001,row.right-row.left)
     const side=fraction<.5?0:1
@@ -524,8 +529,22 @@ function character(image,profile,back,sides,depth=.90){
     const palm=Math.min(base*.79,Math.sqrt(dist[i])*.041)
     const radius=T.MathUtils.lerp(base*(1-.27*armTaper),palm,hand*along)
     const z=.001+radius+(sign<0 && depths ? Math.max(0,depths[y]-.16)*.55*Math.sqrt(Math.min(1,dist[i]/21)):0)
+    let shape=head?head.adjust(x,y,z,dist[i]):z
+    // Round broad sections rather than letting a narrow edge texel
+    // stretch across the whole flank. Keep the contour seam fixed.
+    if(head && dist[i]>0 && !onArm){
+      const row=head.rows[Math.min(H-1,y)]
+      let a=x,b=x
+      while(a>0 && inside(a-1,y))a--
+      while(b<W && inside(b,y))b++
+      const width=(b-a)/H
+      const f=T.MathUtils.smoothstep(width,.10,.23)
+      const unit=(x-a)/Math.max(1,b-a)
+      const rad=Math.min(row.r,width*1.38)*Math.sqrt(4*unit*(1-unit))
+      shape=T.MathUtils.lerp(shape,rad,.84*f*Math.min(1,dist[i]/4))
+    }
     const id=positions.length/3
-    positions.push(X,Y,sign*(head?head.adjust(x,y,z,dist[i]):z)*depth)
+    positions.push(X,Y,sign*shape*depth)
     uv.push((Math.max(.5,Math.min(W-.5,x))/W+(sign<0?1:0))/2,1-y/H)
     const smooth=T.MathUtils.smoothstep
     const estimatedArm=(1-smooth(Y,1.25,1.45))*smooth(Math.abs(X),.19+.34*(1.3-Y),.35+.34*(1.3-Y))*smooth(Y,.5,.74)

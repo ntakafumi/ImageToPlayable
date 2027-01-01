@@ -1,6 +1,11 @@
-# Image2Playable 0.2.1
+# Image2Playable 0.3.0
 
 イラストからボーンと4動作（待機・歩行・走行・ジャンプ）を含むGLBを生成します。右上の「日本語」「English」で切り替えます。端末の保存領域が利用できる場合は言語を記憶します。画像は端末のブラウザ内で処理します。
+
+## 自動検証と補正
+原姿勢の三角形を高さ224ピクセルで正投影し、背景を除いた入力輪郭とIoUを比較します。各軸につき最大6回、断面のずれと幅を補正します。平均改善が0.01ポイント以下、またはどれかの方向で0.05ポイントを超えて悪化すると直前の形状に戻します。四方向で正面が95%を超える場合は横幅を固定します。厚みは90%を基準に側面の目標に反映します。GLBのメッシュノードに extras.quality として補正前後の値と採用回数を記録します。
+
+The score is the mean silhouette IoU across active views, before and after local fitting within 0.3.0. A single image only constrains the front. The score excludes textures, rigging and motion. Inspect the model from oblique angles for stretching or seams.
 
 ## 操作
 

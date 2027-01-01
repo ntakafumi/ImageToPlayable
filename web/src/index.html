@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Image2Playable · 0.2.1</title>
+<title>Image2Playable · 0.3.0</title>
 <style>__STYLE__</style>
 </head>
 <body>
@@ -48,7 +48,7 @@
     </nav></div>
    </div>
    <div class="actions">
-    <div class="meta"><strong id="filename"></strong><small id="weight"></small></div>
+    <div class="meta"><strong id="filename"></strong><small id="weight"></small><small id="quality"></small></div>
     <button class="lock" id="another"><i data-icon="picture"></i><span data-en="Change image">画像を変更</span></button>
     <a id="save" class="primary" download><i data-icon="download"></i><span data-en="Save GLB">GLBを保存</span></a>
    </div>
@@ -93,7 +93,8 @@
  <h3 data-en="3. Preview and save">3. 確認して保存する</h3>
  <p data-en="Generation starts automatically. Drag to rotate, scroll to zoom or select a motion. Open Settings to adjust method or depth before or after generation. Save the GLB and load it in HakoniwaCity.">画像を選ぶと自動生成します。ドラッグで回転、ホイールで拡大、動作ボタンで試走できます。方式と厚みは生成前・生成後のどちらでも「設定」で変更できます。GLBを保存するとHakoniwaCityに読み込めます。</p>
  <p data-en="Click the preview to move with WASD or the arrow keys. Hold Shift to run and press Space to jump. The viewer adds jump height. Side and rear details may be approximate.">プレビューをクリックし、WASD・矢印で移動、Shiftで走行、Spaceでジャンプできます。ジャンプの高さは再生側で加えます。側面や背面は元の絵と異なる場合があります。</p>
- <small>Image2Playable 0.2.1 © 2026 Takafumi Nakanishi · Three.js (MIT)<br>Taka tuned game-motion reference by Takafumi Nakanishi. Adapted with fitted joints, blended loops and ground correction. CC BY 4.0<br>https://creativecommons.org/licenses/by/4.0/</small>
+ <p data-en="Shape IoU compares the rest mesh to the selected silhouettes before and after fitting. Scores average the active views. Side targets follow the thickness setting. Unseen areas, colors and motion are not scored.">輪郭一致率は原姿勢の形状と入力輪郭の重なり（IoU）です。補正前後を使用方向の平均で表示し、側面の目標幅には厚み設定を反映します。見えない部分、色、動きは採点しません。</p>
+ <small>Image2Playable 0.3.0 © 2026 Takafumi Nakanishi · Three.js (MIT)<br>Taka tuned game-motion reference by Takafumi Nakanishi. Adapted with fitted joints, blended loops and ground correction. CC BY 4.0<br>https://creativecommons.org/licenses/by/4.0/</small>
  <small data-en="Keep this credit and list your changes when sharing animations.">動作を共有する際はこの表記と変更内容を添えてください。</small>
 </dialog>
 <script>/*__CODE__*/</script></body></html>

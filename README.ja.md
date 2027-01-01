@@ -4,7 +4,9 @@
 
 **[itch.ioでWeb版を開く](https://takafumina.itch.io/image2playable)**　｜　[English](README.md)　｜　[Web版のソース](web/)
 
-## Web版 0.2.1
+## Web版 0.3.0（試作）
+
+[単体HTML](web/index.html)を保存してブラウザで開けます。画像を読み込むと輪郭を比較し、領域の重なりが改善する場合に断面を補正します。現行版は [main](https://github.com/ntakafumi/ImageToPlayable/tree/main/web) にあります。下の画像と公開中の itch.io は 0.2.1 の例です。
 
 [itch.ioで開く](https://takafumina.itch.io/image2playable)か、リポジトリをダウンロードして [web/index.html](web/index.html) をブラウザで開きます。右上の **日本語** と **English** で言語を切り替えられます。画像は端末内で処理します。
 

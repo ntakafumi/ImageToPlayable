@@ -149,3 +149,4 @@ output{color:var(--green)}
  .privacy,.fileIcon{display:none}.upload{min-height:95px}
  .directions{margin-bottom:1px}
 }
+#quality{color:#167462;font-weight:600;white-space:nowrap}@media(max-width:620px){.meta{flex-wrap:wrap;gap:3px 10px}.meta strong{max-width:100%}}

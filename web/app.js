@@ -60,6 +60,8 @@ function render(){
   $('filename').textContent=active.file.name
   $('weight').textContent=active.mb+' MB · '+t('4動作入り','4 animations')
   $('save').download=active.name
+  const q=Object.values(active.quality),avg=k=>{const v=q.flatMap(o=>o[k]);return (100*v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)}
+  $('quality').textContent=t('輪郭一致率','Shape IoU')+' '+avg('before')+' → '+avg('after')+'%'
  }
 }
 for(const code of ['ja','en'])$(code).onclick=()=>{
@@ -92,7 +94,7 @@ async function generate(file,settings=configs[kind],keep=false){
   if(active)URL.revokeObjectURL(active.url)
   const suffix=sheet()?(settings.sides?'_FourViews':'_FrontBack'):settings.method==='volume'?'_Volume':'_Classic'
   const name=file.name.replace(/\.[^.]*$/,'').replace(/_Four$/i,'')+suffix+'.glb'
-  active={kind,file,url,name,mb:(m.bytes.byteLength/1e6).toFixed(2)}
+  active={kind,file,url,name,quality:m.meta.quality,mb:(m.bytes.byteLength/1e6).toFixed(2)}
   configs[kind]=settings;saved[kind]=file
   render()
   try{

@@ -1,4 +1,5 @@
 import {character,clips,profileChart} from '../source'
+import {refine} from './fit'
 import {volume} from './volume'
 import * as T from 'three'
 import {GLTFExporter} from 'three/examples/jsm/exporters/GLTFExporter.js'
@@ -71,8 +72,9 @@ async function sheet(b,settings){
   const [front,right,back,left]=cells
   const charts=settings.sides?[profileChart(right),profileChart(left)]:null
   const mesh=character(front,null,back,charts,settings.depth/100)
+  refine(mesh,cells,settings.sides,settings.depth/100)
   mesh.name='FourViews'
-  mesh.userData={views:charts?['front','facing right','back','facing left']:['front','back'],depth:settings.depth/100}
+  mesh.userData={...mesh.userData,views:charts?['front','facing right','back','facing left']:['front','back'],depth:settings.depth/100}
   return mesh
  }catch(err){if(['portrait','background'].includes(err.message))throw Error('layout');throw err}finally{for(const c of cells)c.width=c.height=0}
 }
@@ -90,6 +92,7 @@ export async function create(file,settings){
    mesh.name='Classic'
   }
 
+  if(!four)refine(mesh,[bitmap],false,1)
   mesh.userData.motionCredit=credit
   const group=new T.Scene();group.add(mesh)
   const exporter=new GLTFExporter()
