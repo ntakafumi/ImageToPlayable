@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Image2Playable · 0.3.0</title>
+<title>Image2Playable · 0.3.2</title>
 <style>__STYLE__</style>
 </head>
 <body>
@@ -44,7 +44,7 @@
     <div id="angles"><button data-en="Front" data-v="0">正面</button><button data-v="1">45°</button><button data-en="Right" data-v="2">右向き</button><button data-en="Back" data-v="3">背面</button><button data-en="Left" data-v="4">左向き</button></div>
     <div class="camera"><button id="spin" aria-pressed="false" data-label="自動回転 / Auto rotate"><i data-icon="orbit"></i></button><button id="fit" data-label="全体表示 / Fit view"><i data-icon="fit"></i></button></div>
     <div class="transport"><button id="toggle" data-label="再生・停止 / Play or pause"></button><nav id="moves" data-label="動作 / Animation">
-     <button data-en="Pose">原姿勢</button><button data-en="Idle">待機</button><button data-en="Walk">歩行</button><button data-en="Run">走行</button><button data-en="Jump">ジャンプ</button>
+     <button data-en="R Rest">R 原姿勢</button><button data-en="0 Idle">0 待機</button><button data-en="Walk">歩行</button><button data-en="Run">走行</button><button data-en="Jump">ジャンプ</button><button data-en="1 Wave">1 手振り</button><button data-en="2 Bow">2 お辞儀</button><button data-en="3 Cheer">3 喜ぶ</button><button data-en="4 Clap">4 拍手</button><button data-en="5 Sit">5 座る</button><button data-en="6 Dance">6 ダンス</button><button data-en="7 Photo">7 記念撮影</button><button data-en="8 Point">8 指さし</button><button data-en="9 Stretch">9 ストレッチ</button>
     </nav></div>
    </div>
    <div class="actions">
@@ -92,9 +92,9 @@
  <p data-en="For front and back views, stand upright with arms angled down and out, leaving gaps under the arms and between the legs. Use a white or transparent background. In profiles, arms can overlap. The silhouette check is approximate.">正面・背面は両腕を斜め下に開き、脇と脚の間に隙間のある直立姿勢にします。背景は白か透明にしてください。横向きは腕が重なっていても使えます。姿勢は輪郭から簡易判定します。</p>
  <h3 data-en="3. Preview and save">3. 確認して保存する</h3>
  <p data-en="Generation starts automatically. Drag to rotate, scroll to zoom or select a motion. Open Settings to adjust method or depth before or after generation. Save the GLB and load it in HakoniwaCity.">画像を選ぶと自動生成します。ドラッグで回転、ホイールで拡大、動作ボタンで試走できます。方式と厚みは生成前・生成後のどちらでも「設定」で変更できます。GLBを保存するとHakoniwaCityに読み込めます。</p>
- <p data-en="Click the preview to move with WASD or the arrow keys. Hold Shift to run and press Space to jump. The viewer adds jump height. Side and rear details may be approximate.">プレビューをクリックし、WASD・矢印で移動、Shiftで走行、Spaceでジャンプできます。ジャンプの高さは再生側で加えます。側面や背面は元の絵と異なる場合があります。</p>
+ <p data-en="Click the preview to move with WASD or the arrow keys. Hold Shift to run and press Space to jump. Use 1–9 for gestures, 0 to stop, R for rest pose. The viewer adds jump height. Side and rear details may be approximate.">プレビューをクリックし、WASD・矢印で移動、Shiftで走行、Spaceでジャンプできます。1〜9で追加動作、0で解除、Rで原姿勢。ジャンプの高さは再生側で加えます。側面や背面は元の絵と異なる場合があります。</p>
  <p data-en="Shape IoU compares the rest mesh to the selected silhouettes before and after fitting. Scores average the active views. Side targets follow the thickness setting. Unseen areas, colors and motion are not scored.">輪郭一致率は原姿勢の形状と入力輪郭の重なり（IoU）です。補正前後を使用方向の平均で表示し、側面の目標幅には厚み設定を反映します。見えない部分、色、動きは採点しません。</p>
- <small>Image2Playable 0.3.0 © 2026 Takafumi Nakanishi · Three.js (MIT)<br>Taka tuned game-motion reference by Takafumi Nakanishi. Adapted with fitted joints, blended loops and ground correction. CC BY 4.0<br>https://creativecommons.org/licenses/by/4.0/</small>
+ <small>Image2Playable 0.3.2 © 2026 Takafumi Nakanishi · Three.js (MIT)<br>Taka tuned game-motion reference by Takafumi Nakanishi. Adapted with fitted joints, blended loops and ground correction. CC BY 4.0<br>https://creativecommons.org/licenses/by/4.0/</small>
  <small data-en="Keep this credit and list your changes when sharing animations.">動作を共有する際はこの表記と変更内容を添えてください。</small>
 </dialog>
 <script>/*__CODE__*/</script></body></html>

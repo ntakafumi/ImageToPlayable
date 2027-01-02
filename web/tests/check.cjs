@@ -55,6 +55,11 @@ async function check(browser,front,sheet){
       await f.waitForFunction(()=>!document.querySelector('#problem').open ?
         document.querySelector('#busy').hidden&&!!document.querySelector('#save[href]'):true,null,{timeout:90000})
       assert.equal(await f.locator('#problem[open]').count(),0,await f.locator('#reason').textContent())
+      await click('#stage canvas')
+      for(const key of '1234567890'){
+        await page.keyboard.press(key)
+        assert((await f.locator('#moves [aria-pressed=true]').innerText()).startsWith(key))
+      }
       const wait=page.waitForEvent('download')
       await click('#save')
       const dl=await wait
@@ -63,7 +68,7 @@ async function check(browser,front,sheet){
       assert.equal(report.issues.numErrors,0)
       assert.equal(report.issues.numWarnings,0)
       const gltf=JSON.parse(buf.toString('utf8',20,20+buf.readUInt32LE(12)))
-      assert.equal(gltf.animations.length,4)
+      assert.equal(gltf.animations.length,13)
       assert(gltf.skins?.length>0)
       console.log(dl.suggestedFilename(),buf.length,'bytes')
     }

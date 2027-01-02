@@ -1,11 +1,19 @@
-# Image2Playable 0.3.0
+# Image2Playable 0.3.2
 
-イラストからボーンと4動作（待機・歩行・走行・ジャンプ）を含むGLBを生成します。右上の「日本語」「English」で切り替えます。端末の保存領域が利用できる場合は言語を記憶します。画像は端末のブラウザ内で処理します。
+イラストからボーンと13動作（基本4動作と追加9動作）を含むGLBを生成します。右上の「日本語」「English」で切り替えます。端末の保存領域が利用できる場合は言語を記憶します。画像は端末のブラウザ内で処理します。
+
+## キー操作 / Controls
+
+プレビューをクリック / Click the preview. WASD or arrows · Shift to run · Space to jump · R for rest · 0 for idle.
+
+1 手振り Wave · 2 お辞儀 Bow · 3 喜ぶ Cheer · 4 拍手 Clap · 5 座る Sit · 6 ダンス Dance · 7 記念撮影 Pose · 8 指さし Point · 9 ストレッチ Stretch
+
+The nine gestures are generated locally using the existing rig. Bind these clip names in your game to enable its own controls.
 
 ## 自動検証と補正
 原姿勢の三角形を高さ224ピクセルで正投影し、背景を除いた入力輪郭とIoUを比較します。各軸につき最大6回、断面のずれと幅を補正します。平均改善が0.01ポイント以下、またはどれかの方向で0.05ポイントを超えて悪化すると直前の形状に戻します。四方向で正面が95%を超える場合は横幅を固定します。厚みは90%を基準に側面の目標に反映します。GLBのメッシュノードに extras.quality として補正前後の値と採用回数を記録します。
 
-The score is the mean silhouette IoU across active views, before and after local fitting within 0.3.0. A single image only constrains the front. The score excludes textures, rigging and motion. Inspect the model from oblique angles for stretching or seams.
+The score is the mean silhouette IoU across active views, before and after local fitting within 0.3.2. A single image only constrains the front. The score excludes textures, rigging and motion. Inspect the model from oblique angles for stretching or seams.
 
 ## 操作
 

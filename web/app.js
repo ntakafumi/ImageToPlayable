@@ -58,7 +58,7 @@ function render(){
  $('noPreview').hidden=previewOK
  if(ready){
   $('filename').textContent=active.file.name
-  $('weight').textContent=active.mb+' MB · '+t('4動作入り','4 animations')
+  $('weight').textContent=active.mb+' MB · '+t('13動作入り','13 animations')
   $('save').download=active.name
   const q=Object.values(active.quality),avg=k=>{const v=q.flatMap(o=>o[k]);return (100*v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)}
   $('quality').textContent=t('輪郭一致率','Shape IoU')+' '+avg('before')+' → '+avg('after')+'%'

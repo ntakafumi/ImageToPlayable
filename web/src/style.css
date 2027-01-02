@@ -150,3 +150,16 @@ output{color:var(--green)}
  .directions{margin-bottom:1px}
 }
 #quality{color:#167462;font-weight:600;white-space:nowrap}@media(max-width:620px){.meta{flex-wrap:wrap;gap:3px 10px}.meta strong{max-width:100%}}
+@media(max-width:630px){
+.transport{width:calc(100% - 16px);max-width:360px;justify-content:center;bottom:5px}
+#moves{display:grid;grid-template-columns:repeat(4,1fr);flex:1}
+#moves button{padding:4px 1px;min-width:0;font-size:11px}
+#toggle{flex-shrink:0}
+}
+
+.transport{width:min(96%,760px);bottom:4px;padding:3px}
+#moves{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;flex:1}
+#moves button{padding:4px 0;font-size:12px;white-space:nowrap}
+#toggle{flex-shrink:0}
+@media(max-width:649px){.transport{max-width:485px}#moves{grid-template-columns:repeat(4,1fr)}#moves button{font-size:clamp(9px,2.75vw,12px);padding:3px 0}}
+@media(max-height:480px){#moves button{font-size:10px;padding:1px 0}}

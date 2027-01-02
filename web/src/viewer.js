@@ -47,6 +47,14 @@ el.onlostpointercapture=()=>drag=null
 el.onwheel=e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom*Math.exp(-.001*e.deltaY),.64,2.25);dirty=true}
 const allowed=['KeyA','KeyS','KeyD','KeyW','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space']
 el.onkeydown=e=>{
+ if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing){
+   const key=/^(?:Digit|Numpad)([0-9])$/.exec(e.code)
+   if(key||e.code==='KeyR'){
+     e.preventDefault()
+     if(!e.repeat){drive=false;keys.clear();select(!key?0:+key[1]?4+Number(key[1]):1)}
+     return
+   }
+ }
  if(!allowed.includes(e.code)||e.ctrlKey||e.metaKey||e.altKey)return
  e.preventDefault();if(e.repeat)return
  keys.add(e.code);drive=true
@@ -74,7 +82,7 @@ function draw(now){
  const t=phase*duration()
  const y=mode===4?Math.max(0,6.2*t-8*t*t)*2/1.7:0
  const target=1.01+y*.91
- const size=Math.max(1.12*H/Math.max(1,H-87),(.58*m.width+.13)*H/W)*(mode===4?1.08:1)/zoom
+ const size=Math.max(1.12*H/Math.max(1,H-(W<650?160:120)),(.58*m.width+.13)*H/W)*(mode===4?1.08:1)/zoom
  camera.top=size;camera.bottom=-size;camera.left=-size*W/H;camera.right=-camera.left;camera.updateProjectionMatrix()
  camera.position.set(7*Math.sin(angle)*Math.cos(pitch),target+7*Math.sin(pitch),7*Math.cos(angle)*Math.cos(pitch));camera.lookAt(0,target,0)
  shadow.scale.setScalar(1/(1+y*.48));shadow.material.opacity=1-y*.39

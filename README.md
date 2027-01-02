@@ -11,20 +11,35 @@
   <img width="100%" src="docs/readme-030/en-324.svg" alt="Pick artwork → Check angles → Save GLB">
 </picture>
 
-## Animate a drawing in your browser | 0.3.0 preview
+## Make your drawing wave | Browser edition 0.3.2
 
-Turn a front view or a four-view sheet into a GLB with idle, walk, run and jump animations. Your browser processes the image locally.
+**Turn a front view or a four-view sheet into a GLB with 13 animations.** Your browser processes the artwork locally. You can skip the Colab setup below.
 
-### Try the yellow robot
+![A yellow robot waves in the four-view preview. Motion controls sit below the robot and the save button is at bottom right.](docs/media/web-en.png)
 
-1. Save [the 0.3.0 HTML](web/index.html) with GitHub’s **Download raw file** button. Open it in Chrome and select **English** at the top right.
-2. Save [the robot sheet](docs/media/web-robot.png). Choose the four-view option and select the PNG.
-3. Check the face at 45° and in profile. Play the walk animation to inspect the arm swing. Open settings to try another method or thickness.
-4. Save the GLB. The playback engine supplies the jump height.
+### Your first minute
 
-![Yellow robot generated from four views in 0.3.0, with Shape IoU at bottom left and the GLB export button at bottom right.](docs/media/web-en.png)
+1. Save [the HTML file](web/index.html) using **Download raw file**. Open it in a WebGL 2 browser and choose **English**.
+2. Save [the yellow robot sheet](docs/media/web-robot.png). Select the four-view option and choose the PNG.
+3. Click the robot. Press **1** to wave, **6** to dance and **0** to return to idle. On a phone, tap the motion buttons below the preview.
+4. Inspect the model at **45°** and in profile. Adjust the method or thickness in settings. Save the GLB to export every animation together.
 
-**88.7% → 95.9%** measures silhouette overlap before and after automatic refinement within 0.3.0. Both values come from the same run. Rotate the model to check for duplicate cheek markings and stretched textures.
+### Keyboard guide
+
+Click the preview to enable the keyboard. Gestures loop until you change the action.
+
+| Key | Action | Key | Action | Key | Action |
+| --- | --- | --- | --- | --- | --- |
+| `1` | Wave | `2` | Bow | `3` | Cheer |
+| `4` | Clap | `5` | Sit | `6` | Dance |
+| `7` | Photo pose | `8` | Point | `9` | Stretch |
+
+**Move** with WASD or arrows. Hold Shift to run. Press Space to jump.  
+**Reset** with 0 for idle or R for the rest pose.
+
+The GLB stores motion clips. The playback app handles keyboard bindings and jump height. Pointing uses the entire arm. Sitting uses a fixed motion without chair detection.
+
+**88.7% → 95.9%** shows silhouette overlap before and after refinement in the same run. Rotate the model to check facial markings and texture stretching.
 
 ### Try your own artwork
 

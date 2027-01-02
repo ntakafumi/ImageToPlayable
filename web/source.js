@@ -740,6 +740,104 @@ function clips(mesh){
     }
     actions.push(new T.AnimationClip(name,duration,tracks))
   }
+  // Independent, additive gestures on the existing ten-bone rig.
+  bones.forEach((bone,j)=>bone.quaternion.copy(rest[j]))
+  mesh.updateMatrixWorld(true)
+  const tips={}
+  for(const j of [4,8]){
+    const {skinIndex,skinWeight}=mesh.geometry.attributes
+    const center=bones[j+1].getWorldPosition(new T.Vector3())
+    const points=[]
+    for(let k=0;k<positions.count;k++){
+      for(let n=0;n<4;n++)if(skinIndex.getComponent(k,n)===j+1&&skinWeight.getComponent(k,n)>.55){
+        points.push(new T.Vector3().fromBufferAttribute(positions,k).sub(center));break
+      }
+    }
+    points.sort((a,b)=>b.lengthSq()-a.lengthSq())
+    const end=points.slice(0,Math.max(1,Math.ceil(points.length*.23)))
+    const tip=end.reduce((a,b)=>a.add(b),new T.Vector3()).divideScalar(end.length||1)
+    tip.z=0
+    tips[j]=tip.length()>.05?tip:new T.Vector3(j===4?-.17:.17,-.25,0)
+  }
+  const neutral=taka.motions.Idle_preview.frames[0]
+  for(const [name,duration] of [['Wave',2.4],['Bow',2],['Cheer',2.2],['Clap',2],['Sit',3.6],['Dance',2],['Pose',3],['Point',2.6],['Stretch',4]]){
+    const count=Math.round(duration*30)
+    const times=Array.from({length:count+1},(_,i)=>duration*i/count)
+    const tracks=bones.slice(1).map((bone,j)=>{
+      const values=[],start=new T.Quaternion().fromArray(neutral[j]).normalize()
+      const side=bone.name.startsWith('Right')?-1:1
+      for(const time of times){
+        const t=time/duration
+        const w=T.MathUtils.smoothstep(Math.min(t,1-t),0,name==='Bow'?.39:.24)
+        const swing=Math.sin(6*Math.PI*(t-.25))
+        let x=0,z=0
+        const arm=bone.name.endsWith('Arm'),fore=bone.name.endsWith('Forearm')
+        const beat=Math.sin(4*Math.PI*t),chest=bone.name==='Chest'
+        let yaw=0
+        if(name==='Clap'&&(arm||fore)){
+          const j0=side<0?4:8, elbow=bones[j0+1].position
+          const aim=(a,b)=>new T.Quaternion().setFromUnitVectors(a.clone().normalize(),b.normalize())
+          const fraction=(1-Math.cos(8*Math.PI*t))/2
+          const upper=aim(elbow,new T.Vector3(side*(-.30+.43*fraction),-.64,.71))
+          let dest=upper
+          if(fore){
+            const wrist=tips[j0]
+            const startX=bones[j0].position.x+elbow.clone().applyQuaternion(upper).x
+            const dx=T.MathUtils.clamp((side*(.054+.19*fraction)-startX)/wrist.length(),-.94,.94)
+            const r=Math.sqrt(1-dx*dx)
+            dest=upper.clone().invert().multiply(aim(wrist,new T.Vector3(dx,.45*r,.893*r)))
+          }
+          values.push(...start.clone().slerp(dest,w).toArray())
+          continue
+        }else if(name==='Sit'){
+          if(bone.name.endsWith('Thigh'))x=-1.49
+          if(bone.name.endsWith('Shin'))x=1.43
+          if(chest)x=.12
+          if(arm)x=-.76
+          if(fore)x=-.45
+        }else if(name==='Dance'){
+          if(chest){z=.22*beat;yaw=.33*Math.cos(4*Math.PI*t)}
+          if(arm)z=side*1.25+.88*beat
+          if(fore){x=-.74;z=side*.6}
+          if(bone.name.endsWith('Thigh'))x=-.44*Math.max(0,side*beat)
+          if(bone.name.endsWith('Shin'))x=.78*Math.max(0,side*beat)
+        }else if(name==='Pose'){
+          if(chest)z=-.18
+          if(arm)z=side*(side<0?1.88:.83)
+          if(fore){z=side*(side<0?.52:-1.58);x=-.36}
+        }else if(name==='Point'){
+          if(chest)yaw=-.24
+          if(arm&&side<0)z=-1.42
+          if(fore&&side<0)z=-.14
+        }else if(name==='Stretch'){
+          if(chest)z=.35*Math.sin(2*Math.PI*t)
+          if(arm)z=side*2.33
+          if(fore)z=side*.58
+        }else if(name==='Bow'){
+          if(bone.name==='Chest') x=.55
+          if(bone.name.endsWith('Arm')) x=-.43
+        }else if(name==='Cheer'||side<0){
+          if(bone.name.endsWith('Arm')) z=side*(name==='Wave'?1.37:1.91+.12*swing)
+          if(bone.name.endsWith('Forearm')){
+            z=side*(name==='Wave'?1.02+.33*swing:.56+.14*swing)
+            x=-.16
+          }
+        }
+        const offset=new T.Quaternion().setFromEuler(new T.Euler(x*w,yaw*w,z*w))
+        values.push(...offset.multiply(start).normalize().toArray())
+      }
+      return new T.QuaternionKeyframeTrack(bone.name+'.quaternion',times,values)
+    })
+    if(name==='Sit'){
+      const root=[]
+      for(const time of times){
+        const u=time/duration,w=T.MathUtils.smoothstep(Math.min(u,1-u),0,.24)
+        root.push(0,bones[0].position.y-Math.abs(bones[2].position.y+ bones[3].position.y)*(1-Math.cos(w*1.49)),0)
+      }
+      tracks.push(new T.VectorKeyframeTrack('Hips.position',times,root))
+    }
+    actions.push(new T.AnimationClip(name,duration,tracks))
+  }
   bones.forEach((bone,j)=>bone.quaternion.copy(rest[j]))
   mesh.updateMatrixWorld(true)
   return actions

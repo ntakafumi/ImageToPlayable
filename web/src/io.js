@@ -19,7 +19,7 @@ export function dispose(object){
 }
 function preview(scene,animations,bytes){
  try{
-  const actions=['idle','walk','run','jump'].map(n=>animations.find(c=>c.name.toLowerCase().startsWith(n)))
+  const actions=['idle','walk','run','jump','wave','bow','cheer','clap','sit','dance','pose','point','stretch'].map(n=>animations.find(c=>c.name.toLowerCase().startsWith(n)))
   if(actions.some(c=>!c||c.duration<=0)||!scene.getObjectByProperty('isSkinnedMesh',true))throw Error('clips')
   let tri=0
   scene.traverse(o=>{if(o.isMesh)tri+=(o.geometry.index||o.geometry.attributes.position).count/3})
