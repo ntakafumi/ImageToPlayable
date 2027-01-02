@@ -2,28 +2,43 @@
 
 <h1 align="center">Image2Playable</h1>
 
-**[Launch the browser edition on itch.io](https://takafumina.itch.io/image2playable)** | [日本語](README.ja.md) | [Web source](web/)
+[日本語](README.ja.md) · [Public edition on itch.io](https://takafumina.itch.io/image2playable) · [Web source and tests](web/README.md)
 
-## Browser edition 0.3.0
+<picture>
+  <source media="(min-width: 1210px)" srcset="docs/readme-030/en-838.svg">
+  <source media="(min-width: 930px)" srcset="docs/readme-030/en-620.svg">
+  <source media="(min-width: 500px)" srcset="docs/readme-030/en-460.svg">
+  <img width="100%" src="docs/readme-030/en-324.svg" alt="Pick artwork → Check angles → Save GLB">
+</picture>
 
-Image2Playable now compares the mesh with the input silhouettes and adjusts its cross sections automatically. Four-view projection keeps facial marks on the front and limits overlap at the temples. Shape IoU measures silhouette overlap only. Check texture and movement in the viewer. Screenshots below show 0.2.1.
+## Animate a drawing in your browser | 0.3.0 preview
 
-[Open Image2Playable on itch.io](https://takafumina.itch.io/image2playable) or open the included [web/index.html](web/index.html) after downloading the repository. Choose **English** or **日本語** at the top right. Your artwork is processed on your device.
+Turn a front view or a four-view sheet into a GLB with idle, walk, run and jump animations. Your browser processes the image locally.
 
-![Four views with the yellow robot, Settings above the preview and Save GLB below.](docs/media/web-en.png)
+### Try the yellow robot
 
-1. Choose **Single image** for a front-facing drawing or **Four views** for one 2 × 2 sheet.
-2. Select a PNG, JPG or WebP. Generation starts automatically. Use a full-body biped on white or transparent with both arms angled down and out and the legs slightly apart. Leave visible gaps at the armpits and between the legs in front and back views.
-3. Drag the preview to rotate. Select **Walk** or **Run** to check the limbs. Use **Settings** before or after generation to adjust depth and method.
-4. Select **Save GLB**. The file contains idle, walk, run and jump. The viewer supplies the jump height.
+1. Save [the 0.3.0 HTML](web/index.html) with GitHub’s **Download raw file** button. Open it in Chrome and select **English** at the top right.
+2. Save [the robot sheet](docs/media/web-robot.png). Choose the four-view option and select the PNG.
+3. Check the face at 45° and in profile. Play the walk animation to inspect the arm swing. Open settings to try another method or thickness.
+4. Save the GLB. The playback engine supplies the jump height.
 
-For a four-view sheet, place the front and right-facing views on top, back and left-facing below. Align the heights and leave clear gutters. The [yellow robot sheet](docs/media/web-robot.png) illustrates the layout.
+![Yellow robot generated from four views in 0.3.0, with Shape IoU at bottom left and the GLB export button at bottom right.](docs/media/web-en.png)
 
-[![The yellow robot idles, walks, runs and jumps in the new preview.](docs/media/web-demo.gif)](docs/media/web-demo.mp4)
+**88.7% → 95.9%** measures silhouette overlap before and after automatic refinement within 0.3.0. Both values come from the same run. Rotate the model to check for duplicate cheek markings and stretched textures.
 
-[Watch the 8-second demo (MP4)](docs/media/web-demo.mp4)
+### Try your own artwork
 
-Single image estimates the hidden surfaces. By body part rounds the head and limbs individually. If a small feature disappears, try Classic silhouette. Four views adds side and back detail, although patterns can stretch near seams. See [web controls, tests and motion credits](web/README.md).
+Save a full-body PNG, JPG or WebP on white or transparent background. For front and back views, angle both arms down and outward in an A-pose. Leave gaps under the arms and between the legs.
+
+- **Single image** uses a front view and estimates hidden surfaces.
+- **Four views** uses one sheet. Match character heights and leave clear space between panels.
+
+| Left column | Right column |
+| --- | --- |
+| Front | Facing screen right |
+| Back | Facing screen left |
+
+[Watch the earlier animation demo (0.2.1, 8 seconds, MP4)](docs/media/web-demo.mp4)
 
 ## Build a character in Colab and explore a town
 
